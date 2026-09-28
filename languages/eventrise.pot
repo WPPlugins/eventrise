@@ -1,0 +1,530 @@
+# Copyright (C) 2026 Eventrise
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Eventrise 1.3.4\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/eventrise\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-09-25T16:08:06+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: eventrise\n"
+
+#. Plugin Name of the plugin
+#. Author of the plugin
+#: eventrise.php
+#: includes/admin/class-settings.php:89
+#: includes/admin/class-settings.php:90
+#: includes/admin/views/settings-page.php:32
+#: includes/blocks/class-block-registrar.php:74
+#: includes/blocks/class-block-registrar.php:94
+msgid "Eventrise"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: eventrise.php
+msgid "https://eventrise.com/developers"
+msgstr ""
+
+#. Description of the plugin
+#: eventrise.php
+msgid "Embed your Eventrise events on your WordPress site as inline iframes, modal popups, a card grid, or a full events page, using blocks or shortcodes."
+msgstr ""
+
+#. Author URI of the plugin
+#: eventrise.php
+msgid "https://eventrise.com"
+msgstr ""
+
+#: includes/admin/class-settings-page.php:28
+msgid "You don't have permission to view Eventrise settings."
+msgstr ""
+
+#. translators: %s: rejected organization slug
+#: includes/admin/class-settings-validator.php:116
+#, php-format
+msgid "We couldn't find the organization \"%s\". Check the slug at eventrise.com."
+msgstr ""
+
+#. translators: 1: rejected organization slug, 2: error message returned from the Eventrise API
+#: includes/admin/class-settings-validator.php:126
+#, php-format
+msgid "We couldn't check the organization \"%1$s\". %2$s"
+msgstr ""
+
+#. translators: %s: organization display name
+#: includes/admin/class-settings-validator.php:161
+#, php-format
+msgid "Connected to %s."
+msgstr ""
+
+#: includes/admin/class-settings.php:116
+msgid "Connection"
+msgstr ""
+
+#: includes/admin/class-settings.php:123
+msgid "Embed"
+msgstr ""
+
+#: includes/admin/class-settings.php:130
+msgid "Advanced"
+msgstr ""
+
+#: includes/admin/class-settings.php:137
+#: includes/admin/views/settings-page.php:63
+msgid "Environment"
+msgstr ""
+
+#: includes/admin/class-settings.php:146
+#: includes/admin/views/settings-page.php:89
+msgid "Organization slug or ID"
+msgstr ""
+
+#: includes/admin/class-settings.php:155
+#: includes/admin/views/settings-page.php:106
+msgid "Default embed height (px)"
+msgstr ""
+
+#: includes/admin/class-settings.php:164
+#: includes/admin/views/settings-page.php:122
+msgid "Auto-link conversion"
+msgstr ""
+
+#: includes/admin/class-settings.php:172
+#: includes/admin/views/settings-page.php:156
+msgid "API key (optional)"
+msgstr ""
+
+#: includes/admin/class-settings.php:181
+#: includes/admin/views/settings-page.php:185
+msgid "Embed origin"
+msgstr ""
+
+#: includes/admin/class-settings.php:195
+msgid "Choose which Eventrise organization to show events for."
+msgstr ""
+
+#: includes/admin/class-settings.php:204
+msgid "Defaults for embedded checkouts and checkout popups."
+msgstr ""
+
+#: includes/admin/class-settings.php:213
+msgid "Your optional API key and your site's embed origin."
+msgstr ""
+
+#: includes/admin/class-settings.php:224
+msgid "You don't have permission to clear the Eventrise cache."
+msgstr ""
+
+#: includes/admin/class-settings.php:237
+msgid "Cache cleared."
+msgstr ""
+
+#. translators: %s: organization name (already escaped, wrapped in <strong>)
+#: includes/admin/views/settings-page.php:43
+#, php-format
+msgid "Connected to %s"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:50
+msgid "Verified organization"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:71
+msgid "Production"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:74
+msgid "Staging"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:79
+msgid "Production points at api.eventrise.com / checkout.eventrise.com. Staging points at api.dev.eventrise.com / checkout.dev.eventrise.com. Changing this clears the cache and checks your organization slug again."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:101
+msgid "Your Eventrise organization slug or UUID."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:118
+msgid "Used when a block or shortcode doesn't set its own height."
+msgstr ""
+
+#. translators: %s: checkout host (e.g. checkout.eventrise.com).
+#: includes/admin/views/settings-page.php:137
+#, php-format
+msgid "Automatically open links to %s in a popup."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:146
+msgid "Links still open normally when a visitor holds a modifier key or middle-clicks, or when the link has data-eventrise-no-modal."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:174
+msgid "Saved key:"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:176
+msgid "Leave blank to keep your current key, or enter a new one to replace it."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:179
+msgid "Optional. Starts with er_live_ or er_test_."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:199
+#: includes/admin/views/settings-page.php:201
+msgid "Copy"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:205
+msgid "If embeds appear blank, paste this origin into your Eventrise dashboard's allowed embed origins."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:218
+msgid "Maintenance"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:223
+msgid "Clear cache"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:225
+msgid "Clears all cached organization and event data."
+msgstr ""
+
+#: includes/api/class-api-client.php:118
+#: includes/api/class-api-client.php:154
+#: includes/api/class-api-client.php:221
+#: includes/api/class-api-client.php:282
+#: includes/api/class-api-client.php:319
+#: includes/rendering/events/class-data-loader.php:87
+msgid "The Eventrise organization slug is missing or not valid."
+msgstr ""
+
+#: includes/api/class-api-client.php:128
+#: includes/api/class-api-client.php:188
+#: includes/api/class-api-client.php:253
+msgid "We couldn't find an Eventrise organization with that slug."
+msgstr ""
+
+#: includes/api/class-api-client.php:300
+msgid "This organization doesn't have any featured events."
+msgstr ""
+
+#: includes/api/class-api-client.php:326
+msgid "The event ID is missing or not valid."
+msgstr ""
+
+#: includes/api/class-api-client.php:340
+msgid "We couldn't find that Eventrise event."
+msgstr ""
+
+#. translators: %d: HTTP status code
+#: includes/api/class-api-client.php:408
+#, php-format
+msgid "Eventrise is having trouble right now (status %d). Try again in a few minutes."
+msgstr ""
+
+#. translators: %d: HTTP status code
+#: includes/api/class-api-client.php:434
+#, php-format
+msgid "Eventrise sent an unexpected response (status %d)."
+msgstr ""
+
+#: includes/api/class-api-client.php:448
+msgid "Eventrise sent a response we couldn't read."
+msgstr ""
+
+#: includes/api/class-api-client.php:559
+msgid "Eventrise returned an error."
+msgstr ""
+
+#: includes/blocks/class-block-registrar.php:97
+msgid "Get your tickets"
+msgstr ""
+
+#: includes/blocks/class-block-registrar.php:116
+msgid "Hero with Get Tickets button"
+msgstr ""
+
+#: includes/blocks/class-block-registrar.php:117
+msgctxt "Block pattern description"
+msgid "A full-width cover hero with a heading and an Eventrise Get Tickets button."
+msgstr ""
+
+#: includes/blocks/class-block-registrar.php:120
+#: includes/blocks/class-block-registrar.php:148
+#: includes/blocks/class-block-registrar.php:176
+msgid "eventrise"
+msgstr ""
+
+#: includes/blocks/class-block-registrar.php:121
+#: includes/blocks/class-block-registrar.php:151
+msgid "tickets"
+msgstr ""
+
+#: includes/blocks/class-block-registrar.php:122
+msgid "hero"
+msgstr ""
+
+#: includes/blocks/class-block-registrar.php:123
+msgid "cover"
+msgstr ""
+
+#: includes/blocks/class-block-registrar.php:129
+msgid "Upcoming events"
+msgstr ""
+
+#: includes/blocks/class-block-registrar.php:144
+msgid "Three-event grid section"
+msgstr ""
+
+#: includes/blocks/class-block-registrar.php:145
+msgctxt "Block pattern description"
+msgid "A heading followed by a three-column grid of upcoming Eventrise events."
+msgstr ""
+
+#: includes/blocks/class-block-registrar.php:149
+#: includes/blocks/class-block-registrar.php:177
+msgid "events"
+msgstr ""
+
+#: includes/blocks/class-block-registrar.php:150
+msgid "grid"
+msgstr ""
+
+#: includes/blocks/class-block-registrar.php:157
+msgid "Our events"
+msgstr ""
+
+#: includes/blocks/class-block-registrar.php:172
+msgid "Organizer events page"
+msgstr ""
+
+#: includes/blocks/class-block-registrar.php:173
+msgctxt "Block pattern description"
+msgid "A page heading followed by the full Eventrise events block: featured strip, upcoming list and calendar."
+msgstr ""
+
+#: includes/blocks/class-block-registrar.php:178
+msgid "calendar"
+msgstr ""
+
+#: includes/blocks/class-block-registrar.php:179
+msgid "organizer"
+msgstr ""
+
+#: includes/blocks/class-render-event-button.php:37
+#: includes/rendering/class-button-renderer.php:46
+#: includes/rendering/class-grid-renderer.php:151
+#: includes/shortcodes/class-shortcodes.php:133
+msgid "Get Tickets"
+msgstr ""
+
+#. translators: {month} and {year} are replaced in JS with the calendar's current month and year.
+#: includes/frontend/class-assets.php:113
+msgid "{month} {year}"
+msgstr ""
+
+#. translators: {month}, {day} and {year} are replaced in JS with the selected calendar day.
+#: includes/frontend/class-assets.php:115
+msgid "{month} {day}, {year}"
+msgstr ""
+
+#: includes/frontend/class-assets.php:116
+#: includes/rendering/events/class-calendar-markup.php:264
+msgid "Previous month"
+msgstr ""
+
+#: includes/frontend/class-assets.php:117
+#: includes/rendering/events/class-calendar-markup.php:267
+msgid "Next month"
+msgstr ""
+
+#. translators: %d: number of further events hidden behind the "show more" toggle.
+#. translators: %d: number of additional events on this day that are hidden behind the toggle.
+#: includes/frontend/class-assets.php:119
+#: includes/rendering/events/class-calendar-markup.php:183
+#, php-format
+msgid "+%d more"
+msgstr ""
+
+#: includes/frontend/class-assets.php:120
+msgid "Show less"
+msgstr ""
+
+#: includes/frontend/class-assets.php:121
+msgid "No events on this day."
+msgstr ""
+
+#. translators: %s: formatted calendar day, e.g. "June 9, 2026".
+#: includes/frontend/class-assets.php:123
+#, php-format
+msgid "%s, 1 event"
+msgstr ""
+
+#. translators: 1: formatted calendar day, e.g. "June 9, 2026". 2: number of events on that day.
+#: includes/frontend/class-assets.php:125
+#, php-format
+msgid "%s, %d events"
+msgstr ""
+
+#: includes/frontend/class-assets.php:126
+#: includes/rendering/class-events-renderer.php:200
+msgid "List view"
+msgstr ""
+
+#: includes/frontend/class-assets.php:127
+#: includes/rendering/class-events-renderer.php:199
+msgid "Calendar view"
+msgstr ""
+
+#: includes/frontend/class-assets.php:152
+msgid "Close"
+msgstr ""
+
+#: includes/frontend/class-assets.php:153
+msgid "Loading checkout…"
+msgstr ""
+
+#: includes/frontend/class-assets.php:154
+msgid "Having trouble? Open in a new tab"
+msgstr ""
+
+#: includes/rendering/class-button-renderer.php:38
+msgid "Eventrise: add an event slug to show the button here."
+msgstr ""
+
+#: includes/rendering/class-iframe-renderer.php:33
+msgid "Eventrise: add an event slug to show checkout here."
+msgstr ""
+
+#: includes/rendering/class-events-renderer.php:90
+#: includes/rendering/class-grid-renderer.php:53
+msgid "Connect your Eventrise organization in Settings → Eventrise."
+msgstr ""
+
+#: includes/rendering/class-events-renderer.php:102
+msgid "Turn on at least one section (featured, list or calendar) in the Eventrise Events block."
+msgstr ""
+
+#. translators: %s: API error message.
+#: includes/rendering/class-events-renderer.php:138
+#: includes/rendering/class-grid-renderer.php:82
+#, php-format
+msgid "Eventrise couldn't load events. %s"
+msgstr ""
+
+#: includes/rendering/class-events-renderer.php:155
+msgid "Events"
+msgstr ""
+
+#: includes/rendering/class-events-renderer.php:194
+msgid "Events view"
+msgstr ""
+
+#: includes/rendering/class-events-renderer.php:227
+#: includes/rendering/class-grid-renderer.php:91
+msgid "No upcoming events."
+msgstr ""
+
+#. translators: %s: organization name.
+#: includes/rendering/class-events-renderer.php:299
+#, php-format
+msgid "%s hasn't posted any events yet. Check back soon."
+msgstr ""
+
+#: includes/rendering/class-events-renderer.php:320
+msgid "No upcoming events"
+msgstr ""
+
+#: includes/rendering/class-events-renderer.php:408
+msgid "This organizer"
+msgstr ""
+
+#. translators: %s: event name
+#: includes/rendering/class-grid-renderer.php:120
+#, php-format
+msgid "Get tickets for %s"
+msgstr ""
+
+#: includes/rendering/class-iframe-renderer.php:42
+msgid "Eventrise checkout"
+msgstr ""
+
+#: includes/rendering/class-iframe-renderer.php:87
+msgid "Get tickets"
+msgstr ""
+
+#. translators: 1: date label, e.g. "June 8, 2026". 2: number of events on that date.
+#: includes/rendering/events/class-calendar-markup.php:248
+#, php-format
+msgid "%1$s, %2$d event"
+msgid_plural "%1$s, %2$d events"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/rendering/events/class-featured-markup.php:66
+msgid "Featured Event"
+msgid_plural "Featured Events"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/rendering/events/class-markup-helpers.php:118
+msgid "Sales have ended"
+msgstr ""
+
+#. translators: %s: event name.
+#: includes/rendering/events/class-markup-helpers.php:151
+#, php-format
+msgid "Buy tickets for %s"
+msgstr ""
+
+#: includes/rendering/events/class-markup-helpers.php:160
+msgid "Buy Tickets"
+msgstr ""
+
+#. translators: %s: event name.
+#: includes/rendering/events/class-markup-helpers.php:179
+#, php-format
+msgid "View %s"
+msgstr ""
+
+#: includes/rendering/events/class-markup-helpers.php:187
+msgid "View Event"
+msgstr ""
+
+#: includes/rest/class-rest-events.php:71
+#: includes/rest/class-rest-events.php:134
+#: includes/rest/class-rest-org.php:73
+msgid "Set up your organization in Settings → Eventrise first."
+msgstr ""
+
+#: includes/rest/class-rest-events.php:146
+msgid "That event ID isn't valid."
+msgstr ""
+
+#: includes/rest/class-rest-org.php:107
+msgid "Enter a slug."
+msgstr ""
+
+#: includes/rest/class-rest-org.php:117
+msgid "That slug isn't valid."
+msgstr ""
+
+#: includes/rest/class-rest-org.php:212
+msgid "We couldn't find an organization with that slug."
+msgstr ""
+
+#: includes/rest/class-rest-org.php:220
+msgid "We can't reach Eventrise right now. Try again in a moment."
+msgstr ""
+
+#: includes/rest/class-rest-org.php:227
+msgid "We couldn't check that organization."
+msgstr ""

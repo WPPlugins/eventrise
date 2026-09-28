@@ -1,0 +1,71 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "eventrise/events-grid",
+  "title": "Eventrise Events Grid",
+  "category": "widgets",
+  "icon": "grid-view",
+  "description": "Show a grid of upcoming Eventrise events from your organization.",
+  "keywords": [
+    "eventrise",
+    "tickets",
+    "events",
+    "grid",
+    "list"
+  ],
+  "textdomain": "eventrise",
+  "version": "1.0.0",
+  "attributes": {
+    "limit": {
+      "type": "integer",
+      "default": 6
+    },
+    "columns": {
+      "type": "integer",
+      "default": 3
+    },
+    "sortBy": {
+      "type": "string",
+      "default": "start_at",
+      "enum": [
+        "start_at",
+        "name",
+        "created_at"
+      ]
+    },
+    "sortDir": {
+      "type": "string",
+      "default": "asc",
+      "enum": [
+        "asc",
+        "desc"
+      ]
+    },
+    "cardStyle": {
+      "type": "string",
+      "default": "compact",
+      "enum": [
+        "compact",
+        "detailed"
+      ]
+    },
+    "align": {
+      "type": "string"
+    }
+  },
+  "supports": {
+    "align": [
+      "wide",
+      "full"
+    ],
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": false
+    }
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css",
+  "style": "file:./style-index.css"
+}

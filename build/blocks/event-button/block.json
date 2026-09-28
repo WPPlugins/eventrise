@@ -1,0 +1,58 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "eventrise/event-button",
+  "title": "Eventrise Get Tickets Button",
+  "category": "widgets",
+  "icon": "tickets-alt",
+  "description": "A button that opens an Eventrise checkout in a popup.",
+  "keywords": [
+    "eventrise",
+    "tickets",
+    "button",
+    "checkout"
+  ],
+  "textdomain": "eventrise",
+  "version": "1.0.0",
+  "attributes": {
+    "eventSlug": {
+      "type": "string",
+      "default": ""
+    },
+    "label": {
+      "type": "string",
+      "default": "Get Tickets"
+    },
+    "height": {
+      "type": "integer",
+      "default": 0
+    },
+    "style": {
+      "type": "string",
+      "default": "primary",
+      "enum": [
+        "primary",
+        "secondary",
+        "link"
+      ]
+    },
+    "align": {
+      "type": "string"
+    }
+  },
+  "supports": {
+    "align": [
+      "wide",
+      "full"
+    ],
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": false
+    }
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css",
+  "style": "file:./style-index.css"
+}

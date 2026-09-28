@@ -1,0 +1,75 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "eventrise/events",
+  "title": "Eventrise Events",
+  "category": "eventrise",
+  "icon": "calendar-alt",
+  "description": "Your organization's featured events, upcoming events list and calendar, styled by Eventrise so your theme won't change them.",
+  "keywords": [
+    "eventrise",
+    "events",
+    "calendar",
+    "tickets",
+    "list",
+    "featured"
+  ],
+  "textdomain": "eventrise",
+  "version": "1.2.0",
+  "attributes": {
+    "organization": {
+      "type": "string",
+      "default": ""
+    },
+    "showFeatured": {
+      "type": "boolean",
+      "default": true
+    },
+    "showList": {
+      "type": "boolean",
+      "default": true
+    },
+    "showCalendar": {
+      "type": "boolean",
+      "default": true
+    },
+    "defaultView": {
+      "type": "string",
+      "default": "list",
+      "enum": [
+        "list",
+        "calendar"
+      ]
+    },
+    "limit": {
+      "type": "integer",
+      "default": 0
+    },
+    "heading": {
+      "type": "string",
+      "default": ""
+    },
+    "featuredHeading": {
+      "type": "string",
+      "default": ""
+    },
+    "align": {
+      "type": "string"
+    }
+  },
+  "supports": {
+    "align": [
+      "wide",
+      "full"
+    ],
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": false
+    }
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css",
+  "style": "file:./style-index.css"
+}
