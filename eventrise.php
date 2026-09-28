@@ -3,7 +3,7 @@
  * Plugin Name:       Eventrise
  * Plugin URI:        https://eventrise.com/developers
  * Description:       Embed your Eventrise events on your WordPress site as inline iframes, modal popups, a card grid, or a full events page, using blocks or shortcodes.
- * Version:           1.3.7
+ * Version:           1.3.8
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Eventrise
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EVENTRISE_VERSION', '1.3.7' );
+define( 'EVENTRISE_VERSION', '1.3.8' );
 define( 'EVENTRISE_PLUGIN_FILE', __FILE__ );
 define( 'EVENTRISE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EVENTRISE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
