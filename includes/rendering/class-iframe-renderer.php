@@ -33,6 +33,10 @@ final class Iframe_Renderer {
 			return Admin_Notice::render( __( 'Eventrise: add an event slug to show checkout here.', 'eventrise' ) );
 		}
 
+		// Adds the visitor's campaign tags to the iframe's src in the browser
+		// (`src/frontend/embed.js`): never here, where a page cache would keep them.
+		wp_enqueue_script( 'eventrise-embed' );
+
 		$height = Sanitizer::height( $height );
 		$src    = Environment::checkout_base() . '/checkout/' . rawurlencode( $slug );
 

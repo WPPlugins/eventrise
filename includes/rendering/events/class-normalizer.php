@@ -38,12 +38,15 @@ final class Normalizer {
 	 *                              `id`, `name`, `slug`, `status`, `sales_ended`,
 	 *                              `start_date`, `end_date`, `short_description`,
 	 *                              `timezone`, `image_url`, and optionally `venues`.
-	 * @param string $web_base      Eventrise web app base URL, no trailing slash, e.g. `https://app.eventrise.com`.
+	 * @param string $web_base      Eventrise web app base URL, no trailing slash, e.g. `https://eventrise.com`.
 	 * @param string $checkout_base Checkout app base URL, no trailing slash, e.g. `https://checkout.eventrise.com`.
 	 * @param int    $height        Modal iframe height for `data-eventrise-height`, already sanitized.
+	 * @param string $org_slug      Slug of the organization the rows were read for. The rows carry
+	 *                              none of their own, and the event page lives under it. Empty
+	 *                              (or a UUID) links the old `/events/{slug}` URL instead.
 	 * @return array<string, mixed>|null View model, or null when the row has no usable slug, name or start date.
 	 */
-	public static function normalize( array $raw, string $web_base, string $checkout_base, int $height ): ?array {
+	public static function normalize( array $raw, string $web_base, string $checkout_base, int $height, string $org_slug = '' ): ?array {
 		$slug = Sanitizer::slug( isset( $raw['slug'] ) ? $raw['slug'] : '' );
 
 		if ( '' === $slug ) {
@@ -88,11 +91,32 @@ final class Normalizer {
 			// `is_past` is derived from the loader's "now", not from the row —
 			// it stays false here so the key is always present in the shape.
 			'is_past'           => false,
-			'event_url'         => rtrim( $web_base, '/' ) . '/events/' . rawurlencode( $slug ),
+			'event_url'         => rtrim( $web_base, '/' ) . self::event_path( $org_slug, $slug ),
 			'checkout_url'      => rtrim( $checkout_base, '/' ) . '/checkout/' . rawurlencode( $slug ),
 			'buy'               => ! $sales_ended && 'PUBLISHED' === $status,
 			'height'            => $height,
 		);
+	}
+
+	/**
+	 * The public event page's path: `/{org-slug}/{event-slug}`.
+	 *
+	 * The organization setting accepts a UUID as well as a slug (the API takes
+	 * either), but only a slug names the page. Without one the path is the old
+	 * `/events/{event-slug}`, which the web answers with a 301 to the same page.
+	 *
+	 * @param string $org_slug Organization slug, UUID or empty string.
+	 * @param string $slug     Event slug, already sanitized.
+	 * @return string Path beginning with `/`.
+	 */
+	public static function event_path( string $org_slug, string $slug ): string {
+		$org = Sanitizer::slug( $org_slug );
+
+		if ( '' === $org || 1 === preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $org ) ) {
+			return '/events/' . rawurlencode( $slug );
+		}
+
+		return '/' . rawurlencode( $org ) . '/' . rawurlencode( $slug );
 	}
 
 	/**

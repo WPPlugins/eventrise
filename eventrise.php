@@ -3,7 +3,7 @@
  * Plugin Name:       Eventrise
  * Plugin URI:        https://eventrise.com/developers
  * Description:       Embed your Eventrise events on your WordPress site as inline iframes, modal popups, a card grid, or a full events page, using blocks or shortcodes.
- * Version:           1.3.8
+ * Version:           1.4.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Eventrise
@@ -18,17 +18,17 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EVENTRISE_VERSION', '1.3.8' );
+define( 'EVENTRISE_VERSION', '1.4.0' );
 define( 'EVENTRISE_PLUGIN_FILE', __FILE__ );
 define( 'EVENTRISE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EVENTRISE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'EVENTRISE_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 define( 'EVENTRISE_API_BASE', 'https://api.eventrise.com' );
 define( 'EVENTRISE_CHECKOUT_BASE', 'https://checkout.eventrise.com' );
-define( 'EVENTRISE_WEB_BASE', 'https://app.eventrise.com' );
+define( 'EVENTRISE_WEB_BASE', 'https://eventrise.com' );
 define( 'EVENTRISE_API_BASE_STAGING', 'https://api.dev.eventrise.com' );
 define( 'EVENTRISE_CHECKOUT_BASE_STAGING', 'https://checkout.dev.eventrise.com' );
-define( 'EVENTRISE_WEB_BASE_STAGING', 'https://app.dev.eventrise.com' );
+define( 'EVENTRISE_WEB_BASE_STAGING', 'https://dev.eventrise.com' );
 define( 'EVENTRISE_MIN_PHP', '7.4' );
 define( 'EVENTRISE_MIN_WP', '6.4' );
 

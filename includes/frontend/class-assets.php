@@ -32,6 +32,7 @@ class Assets {
 	public function register(): void {
 		add_action( 'wp_enqueue_scripts', array( $this, 'register_modal_assets' ), 5 );
 		add_action( 'wp_enqueue_scripts', array( $this, 'register_events_assets' ), 5 );
+		add_action( 'wp_enqueue_scripts', array( $this, 'register_embed_assets' ), 5 );
 		add_action( 'wp_enqueue_scripts', array( $this, 'maybe_enqueue_for_auto_link' ) );
 		add_action( 'enqueue_block_editor_assets', array( $this, 'register_editor_globals' ) );
 	}
@@ -88,6 +89,29 @@ class Assets {
 		);
 
 		wp_localize_script( 'eventrise-events', 'eventriseEventsConfig', $this->get_events_config() );
+	}
+
+	/**
+	 * Register (but do not enqueue) the inline embed's script.
+	 *
+	 * `src/frontend/embed.js` copies the campaign tags the visitor arrived on the
+	 * page with (`utm_*`, `ref`, ad click ids) onto the inline checkout iframe,
+	 * in the browser, so a cached page never carries one visitor's tags to the
+	 * next. `Iframe_Renderer` enqueues it on the pages that render the embed. It
+	 * needs no config and no translated strings.
+	 *
+	 * @return void
+	 */
+	public function register_embed_assets(): void {
+		$asset = $this->asset_manifest( 'embed' );
+
+		wp_register_script(
+			'eventrise-embed',
+			EVENTRISE_PLUGIN_URL . 'build/frontend/embed.js',
+			$asset['dependencies'],
+			$asset['version'],
+			true
+		);
 	}
 
 	/**

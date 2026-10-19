@@ -4,7 +4,7 @@ Tags: events, tickets, ticketing, eventrise, embed
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.8
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -69,9 +69,9 @@ If you add the optional API key, the Events Grid block, the editor's event picke
 
 The host is `https://api.eventrise.com` (Production) or `https://api.dev.eventrise.com` (Staging), set by the **Environment** setting.
 
-**Eventrise Checkout** at `https://checkout.eventrise.com` (Staging: `https://checkout.dev.eventrise.com`): embedded as an iframe to handle ticket purchases.
+**Eventrise Checkout** at `https://checkout.eventrise.com` (Staging: `https://checkout.dev.eventrise.com`): embedded as an iframe to handle ticket purchases. When the page holding the checkout was opened from a tagged link, the campaign tags in its address (`utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`, `utm_id`, `ref`, `gclid`, `gbraid`, `wbraid`, `fbclid`, `msclkid`, `ttclid`, `er_mid`) are added to the checkout's address, so Eventrise can tell the organizer which campaign the order came from. Nothing else from the page's address is sent.
 
-**Eventrise web app** at `https://app.eventrise.com` (Staging: `https://app.dev.eventrise.com`): where the Events block's "View Event" links go. They open the public event page `https://app.eventrise.com/events/{slug}` in a new tab. Nothing loads from that host until a visitor clicks one of those links.
+**Eventrise website** at `https://eventrise.com` (Staging: `https://dev.eventrise.com`): where the Events block's "View Event" links go. They open the public event page `https://eventrise.com/{organization}/{event}` in a new tab. Nothing loads from that host until a visitor clicks one of those links.
 
 By using this plugin, your visitors will load content from `checkout.eventrise.com` when they reach an embedded checkout. See [Eventrise's Privacy Policy](https://eventrise.com/privacy-policy) and [Terms of Service](https://eventrise.com/terms-and-conditions).
 
@@ -168,7 +168,7 @@ By design. The block uses the same design as your Eventrise landing page, and al
 
 = Does the Events block use my API key? =
 
-No. It always reads the public Eventrise catalog and never sends your API key. Its **Buy Tickets** buttons open the same checkout popup as the Get Tickets Button block (so the auto-link rules apply), and **View Event** links open the public event page on `app.eventrise.com` in a new tab.
+No. It always reads the public Eventrise catalog and never sends your API key. Its **Buy Tickets** buttons open the same checkout popup as the Get Tickets Button block (so the auto-link rules apply), and **View Event** links open the public event page on `eventrise.com` in a new tab.
 
 == Screenshots ==
 
@@ -178,6 +178,11 @@ No. It always reads the public Eventrise catalog and never sends your API key. I
 4. Popup button opening the checkout.
 
 == Changelog ==
+
+= 1.4.0 =
+* Embedded checkout credits the campaign a visitor arrived with: the page's UTM tags, Eventrise tracking link (`ref`) and ad click ids are passed to checkout, so the order is attributed to the ad, link or email that brought them.
+* A checkout link opened in the modal keeps its own promo code and tags.
+* View Event links in the Events block open the event's page at its new address, `eventrise.com/{organization}/{event}`. Links from older versions still work: the old `app.eventrise.com/events/{event}` address redirects there.
 
 = 1.3.8 =
 * Smaller download: the package no longer includes a copy of its own zip or a test configuration file.
@@ -246,6 +251,9 @@ No. It always reads the public Eventrise catalog and never sends your API key. I
 * WP-CLI: `wp eventrise cache flush`.
 
 == Upgrade Notice ==
+
+= 1.4.0 =
+Orders placed in embedded checkout are credited to the ad, tracking link or email that brought the visitor. View Event links use the new Eventrise event page address; old links keep working.
 
 = 1.3.8 =
 Smaller package. No functional change.

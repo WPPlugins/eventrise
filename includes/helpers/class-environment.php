@@ -92,10 +92,13 @@ final class Environment {
 	/**
 	 * Public web origin for the current environment, without trailing slash.
 	 *
-	 * This is the public-facing Eventrise web app that serves event pages at
-	 * `/events/{slug}` and organizer pages at `/organizers/{slug}` — NOT the
-	 * checkout origin, and NOT `www.eventrise.com` (the marketing site, which
-	 * 404s on those paths).
+	 * This is the Eventrise web app, on the apex (`https://eventrise.com`,
+	 * Staging `https://dev.eventrise.com`) since it merged with the marketing
+	 * site. It serves event pages at `/{org-slug}/{event-slug}` and
+	 * organization pages at `/{org-slug}` — NOT the checkout origin. The old
+	 * `app.eventrise.com` host and the old `/events/{slug}` and
+	 * `/organizers/{slug}` paths answer with a 301, which is what keeps the
+	 * links of older plugin versions working.
 	 */
 	public static function web_base(): string {
 		return self::web_base_for( self::current() );

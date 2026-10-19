@@ -102,7 +102,7 @@ final class Data_Loader {
 			return $rows;
 		}
 
-		$all       = self::sort_by_start( self::normalize_rows( $rows, $now, $web_base, $checkout_base, $height ), 'asc' );
+		$all       = self::sort_by_start( self::normalize_rows( $rows, $now, $web_base, $checkout_base, $height, $slug ), 'asc' );
 		$partition = self::partition( $all, $now );
 		$featured  = array();
 
@@ -119,7 +119,8 @@ final class Data_Loader {
 					$now,
 					$web_base,
 					$checkout_base,
-					$height
+					$height,
+					$slug
 				);
 			}
 		}
@@ -144,9 +145,10 @@ final class Data_Loader {
 	 * @param string $web_base      Web app base URL, no trailing slash.
 	 * @param string $checkout_base Checkout app base URL, no trailing slash.
 	 * @param int    $height        Modal iframe height, already sanitized.
+	 * @param string $org_slug      Organization the rows were read for; names the event page path.
 	 * @return list<array> Normalized view models, input order preserved, each with `is_past` resolved.
 	 */
-	public static function normalize_rows( array $rows, int $now, string $web_base, string $checkout_base, int $height ): array {
+	public static function normalize_rows( array $rows, int $now, string $web_base, string $checkout_base, int $height, string $org_slug = '' ): array {
 		$events = array();
 
 		foreach ( $rows as $row ) {
@@ -154,7 +156,7 @@ final class Data_Loader {
 				continue;
 			}
 
-			$event = Normalizer::normalize( $row, $web_base, $checkout_base, $height );
+			$event = Normalizer::normalize( $row, $web_base, $checkout_base, $height, $org_slug );
 
 			if ( null === $event ) {
 				continue;
@@ -263,6 +265,7 @@ final class Data_Loader {
 	 * @param string $web_base      Web app base URL, no trailing slash.
 	 * @param string $checkout_base Checkout app base URL, no trailing slash.
 	 * @param int    $height        Modal iframe height, already sanitized.
+	 * @param string $org_slug      Organization the rows were read for; names the event page path.
 	 * @return list<array> At most three view models, in the order the API returned them.
 	 */
 	public static function merge_featured(
@@ -271,7 +274,8 @@ final class Data_Loader {
 		int $now,
 		string $web_base,
 		string $checkout_base,
-		int $height
+		int $height,
+		string $org_slug = ''
 	): array {
 		$featured = array();
 
@@ -280,7 +284,7 @@ final class Data_Loader {
 				continue;
 			}
 
-			$event = Normalizer::normalize( $row['event'], $web_base, $checkout_base, $height );
+			$event = Normalizer::normalize( $row['event'], $web_base, $checkout_base, $height, $org_slug );
 
 			if ( null === $event ) {
 				continue;
