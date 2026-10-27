@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Eventrise 1.3.4\n"
+"Project-Id-Version: Eventrise 1.5.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/eventrise\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-25T16:08:06+00:00\n"
+"POT-Creation-Date: 2026-10-26T23:44:57+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: eventrise\n"
@@ -17,11 +17,12 @@ msgstr ""
 #. Plugin Name of the plugin
 #. Author of the plugin
 #: eventrise.php
-#: includes/admin/class-settings.php:89
-#: includes/admin/class-settings.php:90
-#: includes/admin/views/settings-page.php:32
+#: includes/admin/class-settings.php:126
+#: includes/admin/class-settings.php:127
+#: includes/admin/views/settings-page.php:34
 #: includes/blocks/class-block-registrar.php:74
 #: includes/blocks/class-block-registrar.php:94
+#: includes/integrations/elementor/class-elementor.php:78
 msgid "Eventrise"
 msgstr ""
 
@@ -45,155 +46,183 @@ msgid "You don't have permission to view Eventrise settings."
 msgstr ""
 
 #. translators: %s: rejected organization slug
-#: includes/admin/class-settings-validator.php:116
+#: includes/admin/class-settings-validator.php:118
 #, php-format
 msgid "We couldn't find the organization \"%s\". Check the slug at eventrise.com."
 msgstr ""
 
 #. translators: 1: rejected organization slug, 2: error message returned from the Eventrise API
-#: includes/admin/class-settings-validator.php:126
+#: includes/admin/class-settings-validator.php:128
 #, php-format
 msgid "We couldn't check the organization \"%1$s\". %2$s"
 msgstr ""
 
 #. translators: %s: organization display name
-#: includes/admin/class-settings-validator.php:161
+#: includes/admin/class-settings-validator.php:165
 #, php-format
 msgid "Connected to %s."
 msgstr ""
 
-#: includes/admin/class-settings.php:116
+#: includes/admin/class-settings.php:153
 msgid "Connection"
 msgstr ""
 
-#: includes/admin/class-settings.php:123
+#: includes/admin/class-settings.php:160
 msgid "Embed"
 msgstr ""
 
-#: includes/admin/class-settings.php:130
+#: includes/admin/class-settings.php:167
 msgid "Advanced"
 msgstr ""
 
-#: includes/admin/class-settings.php:137
-#: includes/admin/views/settings-page.php:63
+#: includes/admin/class-settings.php:174
+#: includes/admin/views/settings-page.php:65
 msgid "Environment"
 msgstr ""
 
-#: includes/admin/class-settings.php:146
-#: includes/admin/views/settings-page.php:89
+#: includes/admin/class-settings.php:183
+#: includes/admin/views/settings-page.php:91
 msgid "Organization slug or ID"
 msgstr ""
 
-#: includes/admin/class-settings.php:155
-#: includes/admin/views/settings-page.php:106
+#: includes/admin/class-settings.php:192
+#: includes/admin/views/settings-page.php:108
 msgid "Default embed height (px)"
 msgstr ""
 
-#: includes/admin/class-settings.php:164
-#: includes/admin/views/settings-page.php:122
+#: includes/admin/class-settings.php:201
+#: includes/admin/views/settings-page.php:124
 msgid "Auto-link conversion"
 msgstr ""
 
-#: includes/admin/class-settings.php:172
-#: includes/admin/views/settings-page.php:156
+#: includes/admin/class-settings.php:209
+#: includes/admin/views/settings-page.php:157
+msgid "Event page links"
+msgstr ""
+
+#: includes/admin/class-settings.php:217
+#: includes/admin/views/settings-page.php:190
+msgid "Google Tag Manager"
+msgstr ""
+
+#: includes/admin/class-settings.php:225
+#: includes/admin/views/settings-page.php:214
 msgid "API key (optional)"
 msgstr ""
 
-#: includes/admin/class-settings.php:181
-#: includes/admin/views/settings-page.php:185
+#: includes/admin/class-settings.php:234
+#: includes/admin/views/settings-page.php:243
 msgid "Embed origin"
 msgstr ""
 
-#: includes/admin/class-settings.php:195
+#: includes/admin/class-settings.php:248
 msgid "Choose which Eventrise organization to show events for."
 msgstr ""
 
-#: includes/admin/class-settings.php:204
+#: includes/admin/class-settings.php:257
 msgid "Defaults for embedded checkouts and checkout popups."
 msgstr ""
 
-#: includes/admin/class-settings.php:213
+#: includes/admin/class-settings.php:266
 msgid "Your optional API key and your site's embed origin."
 msgstr ""
 
-#: includes/admin/class-settings.php:224
+#: includes/admin/class-settings.php:277
 msgid "You don't have permission to clear the Eventrise cache."
 msgstr ""
 
-#: includes/admin/class-settings.php:237
+#: includes/admin/class-settings.php:290
 msgid "Cache cleared."
 msgstr ""
 
 #. translators: %s: organization name (already escaped, wrapped in <strong>)
-#: includes/admin/views/settings-page.php:43
+#: includes/admin/views/settings-page.php:45
 #, php-format
 msgid "Connected to %s"
 msgstr ""
 
-#: includes/admin/views/settings-page.php:50
+#: includes/admin/views/settings-page.php:52
 msgid "Verified organization"
 msgstr ""
 
-#: includes/admin/views/settings-page.php:71
+#: includes/admin/views/settings-page.php:73
 msgid "Production"
 msgstr ""
 
-#: includes/admin/views/settings-page.php:74
+#: includes/admin/views/settings-page.php:76
 msgid "Staging"
 msgstr ""
 
-#: includes/admin/views/settings-page.php:79
+#: includes/admin/views/settings-page.php:81
 msgid "Production points at api.eventrise.com / checkout.eventrise.com. Staging points at api.dev.eventrise.com / checkout.dev.eventrise.com. Changing this clears the cache and checks your organization slug again."
 msgstr ""
 
-#: includes/admin/views/settings-page.php:101
+#: includes/admin/views/settings-page.php:103
 msgid "Your Eventrise organization slug or UUID."
 msgstr ""
 
-#: includes/admin/views/settings-page.php:118
+#: includes/admin/views/settings-page.php:120
 msgid "Used when a block or shortcode doesn't set its own height."
 msgstr ""
 
 #. translators: %s: checkout host (e.g. checkout.eventrise.com).
-#: includes/admin/views/settings-page.php:137
+#: includes/admin/views/settings-page.php:139
 #, php-format
 msgid "Automatically open links to %s in a popup."
 msgstr ""
 
-#: includes/admin/views/settings-page.php:146
+#: includes/admin/views/settings-page.php:148
 msgid "Links still open normally when a visitor holds a modifier key or middle-clicks, or when the link has data-eventrise-no-modal."
 msgstr ""
 
-#: includes/admin/views/settings-page.php:174
+#. translators: %s: Eventrise web host (e.g. eventrise.com).
+#: includes/admin/views/settings-page.php:172
+#, php-format
+msgid "Open event page links in the checkout popup. This covers links to your events on %s, including buttons made with a page builder."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:181
+msgid "Visitors buy tickets without leaving your site. A link set to open in a new window, or with data-eventrise-no-modal, still opens the event page."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:200
+msgid "Send checkout events to Google Tag Manager"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:204
+msgid "When your site runs Google Tag Manager, each sale adds an eventrise_purchase event to the dataLayer, with the order ID, total and currency, and each opened popup adds eventrise_checkout_open. Use them as conversion triggers. Without Google Tag Manager nothing is sent."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:232
 msgid "Saved key:"
 msgstr ""
 
-#: includes/admin/views/settings-page.php:176
+#: includes/admin/views/settings-page.php:234
 msgid "Leave blank to keep your current key, or enter a new one to replace it."
 msgstr ""
 
-#: includes/admin/views/settings-page.php:179
+#: includes/admin/views/settings-page.php:237
 msgid "Optional. Starts with er_live_ or er_test_."
 msgstr ""
 
-#: includes/admin/views/settings-page.php:199
-#: includes/admin/views/settings-page.php:201
+#: includes/admin/views/settings-page.php:257
+#: includes/admin/views/settings-page.php:259
 msgid "Copy"
 msgstr ""
 
-#: includes/admin/views/settings-page.php:205
+#: includes/admin/views/settings-page.php:263
 msgid "If embeds appear blank, paste this origin into your Eventrise dashboard's allowed embed origins."
 msgstr ""
 
-#: includes/admin/views/settings-page.php:218
+#: includes/admin/views/settings-page.php:276
 msgid "Maintenance"
 msgstr ""
 
-#: includes/admin/views/settings-page.php:223
+#: includes/admin/views/settings-page.php:281
 msgid "Clear cache"
 msgstr ""
 
-#: includes/admin/views/settings-page.php:225
+#: includes/admin/views/settings-page.php:283
 msgid "Clears all cached organization and event data."
 msgstr ""
 
@@ -320,92 +349,349 @@ msgid "organizer"
 msgstr ""
 
 #: includes/blocks/class-render-event-button.php:37
-#: includes/rendering/class-button-renderer.php:46
-#: includes/rendering/class-grid-renderer.php:151
-#: includes/shortcodes/class-shortcodes.php:133
+#: includes/integrations/elementor/class-buy-button-widget.php:113
+#: includes/rendering/class-button-renderer.php:59
+#: includes/rendering/class-grid-renderer.php:159
+#: includes/shortcodes/class-shortcodes.php:148
 msgid "Get Tickets"
 msgstr ""
 
 #. translators: {month} and {year} are replaced in JS with the calendar's current month and year.
-#: includes/frontend/class-assets.php:113
+#: includes/frontend/class-assets.php:216
 msgid "{month} {year}"
 msgstr ""
 
 #. translators: {month}, {day} and {year} are replaced in JS with the selected calendar day.
-#: includes/frontend/class-assets.php:115
+#: includes/frontend/class-assets.php:218
 msgid "{month} {day}, {year}"
 msgstr ""
 
-#: includes/frontend/class-assets.php:116
+#: includes/frontend/class-assets.php:219
 #: includes/rendering/events/class-calendar-markup.php:264
 msgid "Previous month"
 msgstr ""
 
-#: includes/frontend/class-assets.php:117
+#: includes/frontend/class-assets.php:220
 #: includes/rendering/events/class-calendar-markup.php:267
 msgid "Next month"
 msgstr ""
 
 #. translators: %d: number of further events hidden behind the "show more" toggle.
 #. translators: %d: number of additional events on this day that are hidden behind the toggle.
-#: includes/frontend/class-assets.php:119
+#: includes/frontend/class-assets.php:222
 #: includes/rendering/events/class-calendar-markup.php:183
 #, php-format
 msgid "+%d more"
 msgstr ""
 
-#: includes/frontend/class-assets.php:120
+#: includes/frontend/class-assets.php:223
 msgid "Show less"
 msgstr ""
 
-#: includes/frontend/class-assets.php:121
+#: includes/frontend/class-assets.php:224
 msgid "No events on this day."
 msgstr ""
 
 #. translators: %s: formatted calendar day, e.g. "June 9, 2026".
-#: includes/frontend/class-assets.php:123
+#: includes/frontend/class-assets.php:226
 #, php-format
 msgid "%s, 1 event"
 msgstr ""
 
 #. translators: 1: formatted calendar day, e.g. "June 9, 2026". 2: number of events on that day.
-#: includes/frontend/class-assets.php:125
+#: includes/frontend/class-assets.php:228
 #, php-format
 msgid "%s, %d events"
 msgstr ""
 
-#: includes/frontend/class-assets.php:126
+#: includes/frontend/class-assets.php:229
 #: includes/rendering/class-events-renderer.php:200
 msgid "List view"
 msgstr ""
 
-#: includes/frontend/class-assets.php:127
+#: includes/frontend/class-assets.php:230
 #: includes/rendering/class-events-renderer.php:199
 msgid "Calendar view"
 msgstr ""
 
-#: includes/frontend/class-assets.php:152
+#: includes/frontend/class-assets.php:259
 msgid "Close"
 msgstr ""
 
-#: includes/frontend/class-assets.php:153
+#: includes/frontend/class-assets.php:260
 msgid "Loading checkout…"
 msgstr ""
 
-#: includes/frontend/class-assets.php:154
+#: includes/frontend/class-assets.php:261
 msgid "Having trouble? Open in a new tab"
 msgstr ""
 
-#: includes/rendering/class-button-renderer.php:38
+#: includes/integrations/elementor/class-buy-button-widget.php:44
+msgid "Eventrise Buy Tickets"
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:92
+#: includes/integrations/elementor/class-checkout-embed-widget.php:86
+msgid "Event"
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:99
+#: includes/integrations/elementor/class-checkout-embed-widget.php:93
+msgid "Event slug"
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:102
+#: includes/integrations/elementor/class-checkout-embed-widget.php:96
+msgid "The last part of your event page address, as in eventrise.com/your-organization/summer-fest."
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:111
+msgid "Button label"
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:121
+msgid "Button style"
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:125
+msgid "Primary"
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:126
+msgid "Secondary"
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:127
+msgid "Link"
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:135
+msgid "Popup height (px)"
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:141
+#: includes/integrations/elementor/class-checkout-embed-widget.php:122
+msgid "Leave empty to use the default height from Settings → Eventrise."
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:150
+msgid "Checkout presets"
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:157
+#: includes/integrations/elementor/class-checkout-embed-widget.php:129
+msgid "Promo code"
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:159
+msgid "Checkout opens with this code applied."
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:167
+msgid "Ticket ID"
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:169
+msgid "Copy it from the ticket in your Eventrise dashboard. Checkout opens with this ticket selected, and the buyer still confirms it."
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:178
+msgid "Quantity"
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:195
+msgid "Button"
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:203
+msgid "Alignment"
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:207
+msgid "Left"
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:211
+msgid "Center"
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:215
+msgid "Right"
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:228
+msgid "Button color"
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:239
+msgid "Hover color"
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:250
+msgid "Label color"
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:261
+msgid "Corner radius"
+msgstr ""
+
+#: includes/integrations/elementor/class-buy-button-widget.php:289
+msgid "Enter your event slug in the widget settings to show the button."
+msgstr ""
+
+#: includes/integrations/elementor/class-checkout-embed-widget.php:38
+msgid "Eventrise Checkout (inline)"
+msgstr ""
+
+#: includes/integrations/elementor/class-checkout-embed-widget.php:105
+msgid "Fit height to checkout"
+msgstr ""
+
+#: includes/integrations/elementor/class-checkout-embed-widget.php:109
+msgid "Grows and shrinks with the checkout, so visitors never scroll inside it. The height below is used until checkout loads."
+msgstr ""
+
+#: includes/integrations/elementor/class-checkout-embed-widget.php:116
+msgid "Height (px)"
+msgstr ""
+
+#: includes/integrations/elementor/class-checkout-embed-widget.php:131
+msgid "Applied when checkout loads. Leave blank for none."
+msgstr ""
+
+#: includes/integrations/elementor/class-checkout-embed-widget.php:149
+msgid "Enter your event slug in the widget settings to show checkout."
+msgstr ""
+
+#: includes/integrations/elementor/class-events-grid-widget.php:37
+msgid "Eventrise Events Grid"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-grid-widget.php:85
+msgid "Events grid"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-grid-widget.php:92
+msgid "Number of events"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-grid-widget.php:104
+msgid "Columns"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-grid-widget.php:119
+msgid "Card style"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-grid-widget.php:123
+msgid "Compact"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-grid-widget.php:124
+msgid "Detailed"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-grid-widget.php:132
+msgid "Sort by"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-grid-widget.php:136
+msgid "Event start date"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-grid-widget.php:137
+msgid "Name"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-grid-widget.php:138
+msgid "Created date"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-grid-widget.php:146
+msgid "Direction"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-grid-widget.php:150
+msgid "Ascending"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-grid-widget.php:151
+msgid "Descending"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-widget.php:37
+msgid "Eventrise Events"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-widget.php:85
+#: includes/integrations/elementor/class-events-widget.php:163
+#: includes/rendering/class-events-renderer.php:155
+msgid "Events"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-widget.php:92
+msgid "Organization slug"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-widget.php:95
+msgid "Leave empty to use the organization from Settings → Eventrise."
+msgstr ""
+
+#: includes/integrations/elementor/class-events-widget.php:104
+msgid "Featured events"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-widget.php:108
+msgid "Shown only when the organization's Eventrise landing page is enabled."
+msgstr ""
+
+#: includes/integrations/elementor/class-events-widget.php:115
+msgid "Events list"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-widget.php:125
+#: includes/integrations/elementor/class-events-widget.php:140
+msgid "Calendar"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-widget.php:135
+msgid "Default view"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-widget.php:139
+msgid "List"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-widget.php:148
+msgid "Maximum events in list"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-widget.php:154
+msgid "Enter 0 to show all upcoming events (up to 100). This doesn't limit the calendar or featured section."
+msgstr ""
+
+#: includes/integrations/elementor/class-events-widget.php:161
+msgid "Events heading"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-widget.php:171
+msgid "Featured heading"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-widget.php:173
+msgid "Featured Events"
+msgstr ""
+
+#: includes/integrations/elementor/class-events-widget.php:174
+msgid "Leave empty for the default."
+msgstr ""
+
+#: includes/rendering/class-button-renderer.php:51
 msgid "Eventrise: add an event slug to show the button here."
 msgstr ""
 
-#: includes/rendering/class-iframe-renderer.php:33
-msgid "Eventrise: add an event slug to show checkout here."
-msgstr ""
-
 #: includes/rendering/class-events-renderer.php:90
-#: includes/rendering/class-grid-renderer.php:53
+#: includes/rendering/class-grid-renderer.php:59
 msgid "Connect your Eventrise organization in Settings → Eventrise."
 msgstr ""
 
@@ -415,13 +701,9 @@ msgstr ""
 
 #. translators: %s: API error message.
 #: includes/rendering/class-events-renderer.php:138
-#: includes/rendering/class-grid-renderer.php:82
+#: includes/rendering/class-grid-renderer.php:88
 #, php-format
 msgid "Eventrise couldn't load events. %s"
-msgstr ""
-
-#: includes/rendering/class-events-renderer.php:155
-msgid "Events"
 msgstr ""
 
 #: includes/rendering/class-events-renderer.php:194
@@ -429,7 +711,7 @@ msgid "Events view"
 msgstr ""
 
 #: includes/rendering/class-events-renderer.php:227
-#: includes/rendering/class-grid-renderer.php:91
+#: includes/rendering/class-grid-renderer.php:97
 msgid "No upcoming events."
 msgstr ""
 
@@ -448,16 +730,20 @@ msgid "This organizer"
 msgstr ""
 
 #. translators: %s: event name
-#: includes/rendering/class-grid-renderer.php:120
+#: includes/rendering/class-grid-renderer.php:128
 #, php-format
 msgid "Get tickets for %s"
 msgstr ""
 
-#: includes/rendering/class-iframe-renderer.php:42
+#: includes/rendering/class-iframe-renderer.php:44
+msgid "Eventrise: add an event slug to show checkout here."
+msgstr ""
+
+#: includes/rendering/class-iframe-renderer.php:68
 msgid "Eventrise checkout"
 msgstr ""
 
-#: includes/rendering/class-iframe-renderer.php:87
+#: includes/rendering/class-iframe-renderer.php:116
 msgid "Get tickets"
 msgstr ""
 

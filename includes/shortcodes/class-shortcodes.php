@@ -99,14 +99,19 @@ class Shortcodes {
 	/**
 	 * `[eventrise_embed]` handler — inline iframe.
 	 *
+	 * `promo` applies a promo code; `autoheight="yes"` fits the iframe to
+	 * checkout's content instead of a fixed height.
+	 *
 	 * @param array|string $atts Shortcode attributes.
 	 * @return string Rendered HTML.
 	 */
 	public function embed( $atts ): string {
 		$atts = shortcode_atts(
 			array(
-				'event'  => '',
-				'height' => 0,
+				'event'      => '',
+				'height'     => 0,
+				'promo'      => '',
+				'autoheight' => 'no',
 			),
 			$atts,
 			'eventrise_embed'
@@ -117,11 +122,21 @@ class Shortcodes {
 		$slug   = Sanitizer::slug( $atts['event'] );
 		$height = Sanitizer::height( $atts['height'], $this->default_height() );
 
-		return Iframe_Renderer::render( $slug, $height );
+		return Iframe_Renderer::render(
+			$slug,
+			$height,
+			array(
+				'promo'      => Sanitizer::promo_code( $atts['promo'] ),
+				'autoheight' => $this->bool_att( $atts['autoheight'] ),
+			)
+		);
 	}
 
 	/**
 	 * `[eventrise_button]` handler — modal-trigger button.
+	 *
+	 * `promo` applies a promo code; `ticket` (a ticket id) and `quantity`
+	 * (1-20) preselect tickets, which the buyer still confirms in checkout.
 	 *
 	 * @param array|string $atts Shortcode attributes.
 	 * @return string Rendered HTML.
@@ -129,10 +144,13 @@ class Shortcodes {
 	public function button( $atts ): string {
 		$atts = shortcode_atts(
 			array(
-				'event'  => '',
-				'label'  => __( 'Get Tickets', 'eventrise' ),
-				'height' => 0,
-				'style'  => 'primary',
+				'event'    => '',
+				'label'    => __( 'Get Tickets', 'eventrise' ),
+				'height'   => 0,
+				'style'    => 'primary',
+				'promo'    => '',
+				'ticket'   => '',
+				'quantity' => 0,
 			),
 			$atts,
 			'eventrise_button'
@@ -145,7 +163,17 @@ class Shortcodes {
 		$height = Sanitizer::height( $atts['height'], $this->default_height() );
 		$style  = Sanitizer::enum( $atts['style'], array( 'primary', 'secondary', 'link' ), 'primary' );
 
-		return Button_Renderer::render( $slug, $label, $height, $style );
+		return Button_Renderer::render(
+			$slug,
+			$label,
+			$height,
+			$style,
+			array(
+				'promo'    => Sanitizer::promo_code( $atts['promo'] ),
+				'ticket'   => Sanitizer::ticket_id( $atts['ticket'] ),
+				'quantity' => Sanitizer::quantity( $atts['quantity'] ),
+			)
+		);
 	}
 
 	/**

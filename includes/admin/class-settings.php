@@ -33,7 +33,12 @@ class Settings {
 	const OPTION_GROUP = 'eventrise';
 
 	/**
-	 * Default values for the settings array.
+	 * Default values for the settings array, as a new install gets them.
+	 *
+	 * Two keys read differently when they are missing, which is how an install
+	 * that predates them keeps its behaviour on update: a missing `event_links`
+	 * is off ({@see self::event_links_enabled()}) and a missing `data_layer`
+	 * is on ({@see self::data_layer_enabled()}).
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -42,9 +47,41 @@ class Settings {
 			'org_slug'       => '',
 			'default_height' => 900,
 			'auto_link'      => true,
+			'event_links'    => true,
+			'data_layer'     => true,
 			'api_key'        => '',
 			'environment'    => Environment::default_environment(),
 		);
+	}
+
+	/**
+	 * Whether links to an event page open in the checkout popup.
+	 *
+	 * Off when the key is missing: an install from before 1.5.0 kept its links
+	 * navigating, and only a new install (or the admin) turns this on.
+	 *
+	 * @param mixed $settings The `eventrise_settings` option.
+	 * @return bool
+	 */
+	public static function event_links_enabled( $settings ): bool {
+		return is_array( $settings ) && ! empty( $settings['event_links'] );
+	}
+
+	/**
+	 * Whether checkout events go to Google Tag Manager's dataLayer.
+	 *
+	 * On when the key is missing, so an updated install sends them too. The
+	 * plugin never creates the dataLayer: a site without GTM gets nothing.
+	 *
+	 * @param mixed $settings The `eventrise_settings` option.
+	 * @return bool
+	 */
+	public static function data_layer_enabled( $settings ): bool {
+		if ( ! is_array( $settings ) || ! array_key_exists( 'data_layer', $settings ) ) {
+			return true;
+		}
+
+		return ! empty( $settings['data_layer'] );
 	}
 
 	/**
@@ -162,6 +199,22 @@ class Settings {
 		add_settings_field(
 			'eventrise_auto_link',
 			__( 'Auto-link conversion', 'eventrise' ),
+			'__return_empty_string',
+			'eventrise',
+			'eventrise_embed'
+		);
+
+		add_settings_field(
+			'eventrise_event_links',
+			__( 'Event page links', 'eventrise' ),
+			'__return_empty_string',
+			'eventrise',
+			'eventrise_embed'
+		);
+
+		add_settings_field(
+			'eventrise_data_layer',
+			__( 'Google Tag Manager', 'eventrise' ),
 			'__return_empty_string',
 			'eventrise',
 			'eventrise_embed'

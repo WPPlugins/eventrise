@@ -105,6 +105,33 @@ final class Environment {
 	}
 
 	/**
+	 * Checkout URL for one event in the current environment.
+	 *
+	 * `{checkout_base}/checkout/{slug}`, plus a query built from the non-empty
+	 * entries of `$query`, encoded here (RFC 3986), so callers pass raw values.
+	 * The result still goes through `esc_url()` wherever it is printed.
+	 *
+	 * @param string                    $slug  Sanitized event slug.
+	 * @param array<string, string|int> $query Query parameters, in order; empty values are left out.
+	 * @return string Unescaped URL.
+	 */
+	public static function checkout_url( string $slug, array $query = array() ): string {
+		$url   = self::checkout_base() . '/checkout/' . rawurlencode( $slug );
+		$query = array_filter(
+			$query,
+			static function ( $value ) {
+				return '' !== (string) $value && 0 !== $value;
+			}
+		);
+
+		if ( empty( $query ) ) {
+			return $url;
+		}
+
+		return $url . '?' . http_build_query( $query, '', '&', PHP_QUERY_RFC3986 );
+	}
+
+	/**
 	 * API base URL for a specific environment, without trailing slash.
 	 *
 	 * Resolution order: a valid `EVENTRISE_API_BASE_OVERRIDE` (debug builds

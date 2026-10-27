@@ -21,12 +21,23 @@ final class Iframe_Renderer {
 	/**
 	 * Build an inline checkout iframe.
 	 *
+	 * With `autoheight`, the iframe asks checkout for its content height
+	 * (`autoheight=1` on the `src`) and carries `data-eventrise-autoheight`,
+	 * which tells `embed.js` to apply the heights checkout posts back; the
+	 * `$height` given here is the starting height until the first one arrives.
+	 *
 	 * @param string $event_slug Event slug from block/shortcode input.
 	 * @param int    $height     Iframe height in pixels.
+	 * @param array  $options    {
+	 *     Optional settings.
+	 *
+	 *     @type string $promo      Promo code to apply.
+	 *     @type bool   $autoheight Fit the iframe to checkout's content.
+	 * }
 	 *
 	 * @return string Rendered HTML or empty string for visitors when configuration is invalid.
 	 */
-	public static function render( $event_slug, $height ) {
+	public static function render( $event_slug, $height, array $options = array() ) {
 		$slug = Sanitizer::slug( $event_slug );
 
 		if ( '' === $slug ) {
@@ -37,8 +48,19 @@ final class Iframe_Renderer {
 		// (`src/frontend/embed.js`): never here, where a page cache would keep them.
 		wp_enqueue_script( 'eventrise-embed' );
 
-		$height = Sanitizer::height( $height );
-		$src    = Environment::checkout_base() . '/checkout/' . rawurlencode( $slug );
+		$height     = Sanitizer::height( $height );
+		$promo      = Sanitizer::promo_code( $options['promo'] ?? '' );
+		$autoheight = ! empty( $options['autoheight'] );
+
+		// The no-script link opens checkout as a page, so it never asks for heights.
+		$link = Environment::checkout_url( $slug, array( 'promo-code' => $promo ) );
+		$src  = Environment::checkout_url(
+			$slug,
+			array(
+				'promo-code' => $promo,
+				'autoheight' => $autoheight ? '1' : '',
+			)
+		);
 
 		$attrs = array(
 			'class'          => 'eventrise-embed__iframe',
@@ -50,6 +72,9 @@ final class Iframe_Renderer {
 			'loading'        => 'lazy',
 			'style'          => 'border:0;width:100%;height:' . absint( $height ) . 'px;',
 		);
+		if ( $autoheight ) {
+			$attrs['data-eventrise-autoheight'] = '1';
+		}
 
 		/**
 		 * Filter the attributes applied to the inline checkout iframe.
@@ -88,7 +113,7 @@ final class Iframe_Renderer {
 			echo '></iframe>';
 			?>
 			<noscript>
-				<a href="<?php echo esc_url( $src, $protocols ); ?>" target="_blank" rel="noopener"><?php echo esc_html__( 'Get tickets', 'eventrise' ); ?></a>
+				<a href="<?php echo esc_url( $link, $protocols ); ?>" target="_blank" rel="noopener"><?php echo esc_html__( 'Get tickets', 'eventrise' ); ?></a>
 			</noscript>
 		</div>
 		<?php

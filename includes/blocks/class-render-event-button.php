@@ -43,6 +43,16 @@ class Render_Event_Button {
 			'primary'
 		);
 
-		return Button_Renderer::render( $slug, $label, $height, $style );
+		return Button_Renderer::render(
+			$slug,
+			$label,
+			$height,
+			$style,
+			array(
+				'promo'    => Sanitizer::promo_code( $attributes['promoCode'] ?? '' ),
+				'ticket'   => Sanitizer::ticket_id( $attributes['ticketId'] ?? '' ),
+				'quantity' => Sanitizer::quantity( $attributes['quantity'] ?? 0 ),
+			)
+		);
 	}
 }

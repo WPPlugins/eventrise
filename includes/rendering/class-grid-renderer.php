@@ -9,12 +9,18 @@ namespace Eventrise\Plugin\Rendering;
 
 use Eventrise\Plugin\Api\Api_Client;
 use Eventrise\Plugin\Helpers\Admin_Notice;
+use Eventrise\Plugin\Helpers\Environment;
 use Eventrise\Plugin\Helpers\Sanitizer;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Renders a server-rendered card grid of an organization's events.
+ *
+ * Each card is one link to the event's checkout: `modal.js` opens it in the
+ * popup, and without the script the link still reaches checkout. The card
+ * holds only text and an image, never a second link or a button, so the
+ * markup stays valid.
  */
 final class Grid_Renderer {
 
@@ -97,6 +103,8 @@ final class Grid_Renderer {
 			$card_style
 		);
 		$date_format = (string) get_option( 'date_format' );
+		// Read once, not per card: it reads the settings option.
+		$checkout_base = Environment::checkout_base();
 
 		ob_start();
 		?>
@@ -121,7 +129,7 @@ final class Grid_Renderer {
 					$name
 				);
 				?>
-				<button type="button"
+				<a href="<?php echo esc_url( $checkout_base . '/checkout/' . rawurlencode( $event_slug ) ); ?>"
 					class="eventrise-grid__card"
 					aria-label="<?php echo esc_attr( $card_aria_label ); ?>"
 					data-eventrise-checkout="<?php echo esc_attr( $event_slug ); ?>"
@@ -149,7 +157,7 @@ final class Grid_Renderer {
 						<p class="eventrise-grid__desc"><?php echo esc_html( $short_description ); ?></p>
 					<?php endif; ?>
 					<span class="eventrise-grid__cta"><?php echo esc_html__( 'Get Tickets', 'eventrise' ); ?></span>
-				</button>
+				</a>
 			<?php endforeach; ?>
 		</div>
 		<?php

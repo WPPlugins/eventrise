@@ -34,6 +34,13 @@ class Render_Event_Embed {
 		$slug   = Sanitizer::slug( $attributes['eventSlug'] ?? '' );
 		$height = Sanitizer::height( $attributes['height'] ?? 0, $default_height );
 
-		return Iframe_Renderer::render( $slug, $height );
+		return Iframe_Renderer::render(
+			$slug,
+			$height,
+			array(
+				'promo'      => Sanitizer::promo_code( $attributes['promoCode'] ?? '' ),
+				'autoheight' => ! empty( $attributes['autoHeight'] ),
+			)
+		);
 	}
 }

@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  * The v1 architecture leaves the actual enqueueing to per-surface renderers
  * (which know they need the bundle the moment they emit a trigger button) and
  * to {@see Assets::maybe_enqueue_for_auto_link()} (which loads site-wide when
- * auto-link is on). This scanner is a clean utility for any code that wants
+ * auto-link or event page links is on). This scanner is a clean utility for any code that wants
  * to answer the same question without enqueueing — debug routes, future
  * cache-warming, Site Health checks, etc.
  */
@@ -46,18 +46,28 @@ class Page_Scanner {
 	);
 
 	/**
+	 * What an Eventrise widget looks like inside Elementor's saved page data.
+	 *
+	 * Elementor keeps a page it builds in the `_elementor_data` meta (JSON),
+	 * not in `post_content`, and names each widget by its `get_name()`, which
+	 * for every Eventrise widget starts with `eventrise-`.
+	 */
+	private const ELEMENTOR_WIDGET_MARKER = '"widgetType":"eventrise-';
+
+	/**
 	 * Determine whether the given (or current) post needs the modal asset bundle.
 	 *
 	 * Returns true if any of the following hold:
-	 *   - The auto-link toggle is on (the bundle is required globally on the front-end).
+	 *   - The auto-link or event page links toggle is on (the bundle is required globally on the front-end).
 	 *   - The post contains any registered Eventrise block.
 	 *   - The post contains any Eventrise shortcode in its raw content.
+	 *   - Elementor builds the post and it holds an Eventrise widget.
 	 *
 	 * @param \WP_Post|int|null $post Post, post ID, or null to use the current global post.
 	 */
 	public static function needs_modal_assets( $post = null ): bool {
 		$settings = get_option( 'eventrise_settings', array() );
-		if ( ! empty( $settings['auto_link'] ) ) {
+		if ( is_array( $settings ) && ( ! empty( $settings['auto_link'] ) || ! empty( $settings['event_links'] ) ) ) {
 			return true;
 		}
 
@@ -78,6 +88,25 @@ class Page_Scanner {
 			}
 		}
 
-		return false;
+		return self::has_elementor_widgets( $post );
+	}
+
+	/**
+	 * Whether Elementor builds the post and its page data holds an Eventrise widget.
+	 *
+	 * Reads the post's own `_elementor_data` only: a widget placed through an
+	 * Elementor template or a theme builder part lives in that template's data.
+	 * The widgets enqueue their scripts when they render either way.
+	 *
+	 * @param \WP_Post $post Post to inspect.
+	 */
+	public static function has_elementor_widgets( \WP_Post $post ): bool {
+		if ( 'builder' !== get_post_meta( $post->ID, '_elementor_edit_mode', true ) ) {
+			return false;
+		}
+
+		$data = get_post_meta( $post->ID, '_elementor_data', true );
+
+		return is_string( $data ) && false !== strpos( $data, self::ELEMENTOR_WIDGET_MARKER );
 	}
 }

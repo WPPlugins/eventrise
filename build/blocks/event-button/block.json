@@ -36,6 +36,18 @@
         "link"
       ]
     },
+    "promoCode": {
+      "type": "string",
+      "default": ""
+    },
+    "ticketId": {
+      "type": "string",
+      "default": ""
+    },
+    "quantity": {
+      "type": "integer",
+      "default": 0
+    },
     "align": {
       "type": "string"
     }

@@ -20,6 +20,8 @@ $org_cache = isset( $org_cache ) && is_array( $org_cache ) ? $org_cache : array(
 $org_slug       = isset( $settings['org_slug'] ) ? (string) $settings['org_slug'] : '';
 $default_height = isset( $settings['default_height'] ) ? (int) $settings['default_height'] : 900;
 $auto_link      = ! empty( $settings['auto_link'] );
+$event_links    = \Eventrise\Plugin\Admin\Settings::event_links_enabled( $settings );
+$data_layer     = \Eventrise\Plugin\Admin\Settings::data_layer_enabled( $settings );
 $saved_api_key  = isset( $settings['api_key'] ) ? (string) $settings['api_key'] : '';
 $has_api_key    = '' !== $saved_api_key;
 $environment    = isset( $settings['environment'] ) && in_array(
@@ -145,6 +147,62 @@ $environment    = isset( $settings['environment'] ) && in_array(
 						<?php
 						esc_html_e(
 							'Links still open normally when a visitor holds a modifier key or middle-clicks, or when the link has data-eventrise-no-modal.',
+							'eventrise'
+						);
+						?>
+					</p>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Event page links', 'eventrise' ); ?></th>
+				<td>
+					<label for="eventrise_event_links">
+						<input
+							type="checkbox"
+							id="eventrise_event_links"
+							name="eventrise_settings[event_links]"
+							value="1"
+							<?php checked( $event_links ); ?>
+						/>
+						<?php
+						$web_host = wp_parse_url( \Eventrise\Plugin\Helpers\Environment::web_base(), PHP_URL_HOST );
+						echo wp_kses(
+							sprintf(
+								/* translators: %s: Eventrise web host (e.g. eventrise.com). */
+								esc_html__( 'Open event page links in the checkout popup. This covers links to your events on %s, including buttons made with a page builder.', 'eventrise' ),
+								'<code>' . esc_html( (string) $web_host ) . '</code>'
+							),
+							array( 'code' => array() )
+						);
+						?>
+					</label>
+					<p class="description">
+						<?php
+						esc_html_e(
+							'Visitors buy tickets without leaving your site. A link set to open in a new window, or with data-eventrise-no-modal, still opens the event page.',
+							'eventrise'
+						);
+						?>
+					</p>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Google Tag Manager', 'eventrise' ); ?></th>
+				<td>
+					<label for="eventrise_data_layer">
+						<input
+							type="checkbox"
+							id="eventrise_data_layer"
+							name="eventrise_settings[data_layer]"
+							value="1"
+							<?php checked( $data_layer ); ?>
+						/>
+						<?php esc_html_e( 'Send checkout events to Google Tag Manager', 'eventrise' ); ?>
+					</label>
+					<p class="description">
+						<?php
+						esc_html_e(
+							'When your site runs Google Tag Manager, each sale adds an eventrise_purchase event to the dataLayer, with the order ID, total and currency, and each opened popup adds eventrise_checkout_open. Use them as conversion triggers. Without Google Tag Manager nothing is sent.',
 							'eventrise'
 						);
 						?>

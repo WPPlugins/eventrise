@@ -59,6 +59,10 @@ final class Plugin {
 		( new \Eventrise\Plugin\Shortcodes\Shortcodes() )->register();
 		( new \Eventrise\Plugin\Frontend\Assets() )->register();
 
+		// Hooks Elementor's own registration actions only; without Elementor
+		// they never fire and no widget class is loaded.
+		( new \Eventrise\Plugin\Integrations\Elementor\Elementor() )->register();
+
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			\Eventrise\Plugin\Cli\Commands::register();
 		}

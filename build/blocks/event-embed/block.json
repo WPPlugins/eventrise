@@ -23,6 +23,14 @@
       "type": "integer",
       "default": 0
     },
+    "promoCode": {
+      "type": "string",
+      "default": ""
+    },
+    "autoHeight": {
+      "type": "boolean",
+      "default": false
+    },
     "align": {
       "type": "string"
     }

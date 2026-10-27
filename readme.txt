@@ -4,7 +4,7 @@ Tags: events, tickets, ticketing, eventrise, embed
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,15 +12,37 @@ Embed Eventrise events on WordPress: inline iframes, modal popups, a card grid, 
 
 == Description ==
 
-The official Eventrise plugin lets you sell tickets right from your own WordPress site. Connect your Eventrise organization once, then add events anywhere with blocks or shortcodes.
+The official Eventrise plugin lets you sell tickets right from your own WordPress site. Connect your Eventrise organization once, then add events anywhere with blocks, Elementor widgets or shortcodes.
 
 = Five ways to embed =
 
 * **Inline iframe**: the full Eventrise checkout, right on the page.
-* **Popup button**: a "Get Tickets" button that opens checkout in a popup.
+* **Popup button**: a "Get Tickets" button that opens checkout in a popup. It can apply a promo code and preselect tickets.
 * **Events grid**: a card grid of all your published events. Each card opens checkout in a popup.
 * **Events page**: your organizer events page on your own site, with an optional featured section, upcoming events grouped by day, and a month calendar you can switch to.
-* **Auto-link**: any `<a>` link to your Eventrise checkout opens in a popup. No setup needed, and it works in any theme, page builder or widget.
+* **Auto-link**: any `<a>` link to your Eventrise checkout opens in a popup. No setup needed, and it works in any theme, page builder or widget. Links to your event pages on eventrise.com can open in the popup too.
+
+= Checkout presets, height and sales tracking =
+
+New in 1.5.0:
+
+* The Get Tickets button takes a promo code, a ticket and a quantity: `[eventrise_button event="summer-fest" label="Get 4 tickets" promo="GROUP4" ticket="{ticket-id}" quantity="4"]`. Checkout opens with the code applied and the tickets selected, and the buyer still confirms them. The ticket ID is a UUID from the ticket in your Eventrise dashboard. Quantity runs from 1 to 20.
+* The inline embed takes a promo code, and can fit its height to the checkout so visitors never scroll inside it: `[eventrise_embed event="summer-fest" promo="EARLY" autoheight="yes"]`. The block has the same options in its sidebar.
+* Each sale adds an `eventrise_purchase` event to Google Tag Manager's dataLayer, with the order ID, total and currency, so you can count it as a conversion. Opening the popup adds `eventrise_checkout_open`. The page also gets `eventrise:checkout-open`, `eventrise:checkout-complete`, `eventrise:checkout-expired` and `eventrise:checkout-close` events on `document` for your own scripts.
+* The plugin remembers the campaign a visitor arrived with for 30 days, so a sale is credited even when they land on one page and buy on another.
+* The popup fills the screen on phones.
+* Elementor widgets: see below.
+
+= Elementor widgets =
+
+New in 1.5.0: with Elementor active (the free version is enough), the Elementor panel has an **Eventrise** category with four widgets. Search the panel for "tickets", "checkout" or "eventrise" to find them.
+
+* **Eventrise Buy Tickets**: the Get Tickets button. Enter the event slug and, if you like, a label, a style, a promo code, a ticket ID and a quantity. On the Style tab, set its alignment, colors and corner radius.
+* **Eventrise Checkout (inline)**: the full checkout on the page, with an optional promo code and a height that fits the checkout.
+* **Eventrise Events**: your events page, with the same options as the Eventrise Events block.
+* **Eventrise Events Grid**: the card grid, with the same options as the Events Grid block.
+
+Each widget shows exactly what the matching block and shortcode show. Without Elementor, the plugin loads none of this.
 
 = Events block & shortcode =
 
@@ -49,7 +71,7 @@ The block also supports wide and full width and an HTML anchor. On/off shortcode
 
 * Blocks are rendered on the server, which is good for SEO and accessibility.
 * All assets are bundled. No scripts load from other sites.
-* No tracking and no telemetry.
+* No telemetry: the plugin never reports anything about your site or your visitors to us. Sales events go only to the Google Tag Manager you already run, and you can turn them off.
 * Licensed GPL-2.0-or-later.
 * Translation-ready.
 * Multisite-compatible.
@@ -63,13 +85,15 @@ This plugin connects only to Eventrise's own services.
 * `GET /api/v1/organizations/{slug-or-id}`: your organization's name and public settings (to check your slug on the settings page).
 * `GET /api/v1/events?organization_id={slug-or-id}`: the public list of your published events (Events Grid block, the editor's event picker, and the Events block's list and calendar).
 * `GET /api/v1/organizations/{slug}/featured_events`: your featured events (only for the Events block's featured section). Returns a 404 when your Eventrise landing page is turned off, and the section is left out.
-* `GET /api/v1/events/{id}`: a single event (used only in the editor, through the plugin's REST proxy).
+* `GET /api/v1/events/{id}`: a single event. The editor reads it through the plugin's REST proxy. With **Open event page links in the checkout popup** on, the visitor's browser also asks it whether a clicked eventrise.com link is an event page, sending only the event's address name and no cookies. When the answer is "not found", the popup closes and the link opens as usual.
 
 If you add the optional API key, the Events Grid block, the editor's event picker and the single-event read use your organization's authenticated endpoints instead (`GET /api/v1/organizations/{slug}/events` and `GET /api/v1/organizations/{slug}/events/{id}`), and send the key as a bearer token. The Events block never does.
 
 The host is `https://api.eventrise.com` (Production) or `https://api.dev.eventrise.com` (Staging), set by the **Environment** setting.
 
-**Eventrise Checkout** at `https://checkout.eventrise.com` (Staging: `https://checkout.dev.eventrise.com`): embedded as an iframe to handle ticket purchases. When the page holding the checkout was opened from a tagged link, the campaign tags in its address (`utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`, `utm_id`, `ref`, `gclid`, `gbraid`, `wbraid`, `fbclid`, `msclkid`, `ttclid`, `er_mid`) are added to the checkout's address, so Eventrise can tell the organizer which campaign the order came from. Nothing else from the page's address is sent.
+**Eventrise Checkout** at `https://checkout.eventrise.com` (Staging: `https://checkout.dev.eventrise.com`): embedded as an iframe to handle ticket purchases. When a visitor arrived on your site from a tagged link, the campaign tags in that address (`utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`, `utm_id`, `ref`, `gclid`, `gbraid`, `wbraid`, `fbclid`, `msclkid`, `ttclid`, `er_mid`) are added to the checkout's address, so Eventrise can tell the organizer which campaign the order came from. Nothing else from the page's address is sent. A promo code, ticket or quantity you set on a button or embed is added to the checkout's address too.
+
+The campaign tags are kept for 30 days in the visitor's own browser (localStorage, key `eventrise_attribution`), so a visitor who lands on one page and buys on another is still credited to the campaign. They never reach your server and are sent only to Eventrise Checkout, when the visitor opens it. If your site uses the WP Consent API, the plugin keeps the tags only after the visitor allows statistics cookies, and deletes any kept earlier while they have not; when the visitor allows them later, the plugin starts keeping them. The ad click ids (`gclid`, `gbraid`, `wbraid`, `fbclid`, `msclkid`, `ttclid`) also need marketing cookies: without them they are neither kept nor sent, and any kept earlier are deleted. To keep nothing in visitors' browsers at all, add `add_filter( 'eventrise_remember_campaign', '__return_false' );` to your theme or a small plugin. The checkout still receives the tags of the page the visitor opens it on, which needs no storage.
 
 **Eventrise website** at `https://eventrise.com` (Staging: `https://dev.eventrise.com`): where the Events block's "View Event" links go. They open the public event page `https://eventrise.com/{organization}/{event}` in a new tab. Nothing loads from that host until a visitor clicks one of those links.
 
@@ -112,9 +136,33 @@ Yes. Turn off **Auto-link conversion** in **Settings → Eventrise**. You can al
 
 Deactivating keeps your settings. Deleting the plugin (in **Plugins → Delete**) removes them, by design.
 
-= Does this work with page builders (Elementor, Beaver Builder, etc.)? =
+= Does it work with Elementor? =
+
+Yes. With Elementor active (the free version is enough), open the widget panel and find the **Eventrise** category: **Eventrise Buy Tickets**, **Eventrise Checkout (inline)**, **Eventrise Events** and **Eventrise Events Grid**. They have the same options as the blocks and show the same thing. You can also keep using any Elementor Button widget: link it to your event page and a click opens the checkout popup (see the next question).
+
+= How do I open checkout from an Elementor button? =
+
+The **Eventrise Buy Tickets** widget does it for you. To use Elementor's own Button widget instead, set its link to your event page (`https://eventrise.com/{organization}/{event}`) or to its checkout link (`https://checkout.eventrise.com/checkout/{event}`). With **Open event page links in the checkout popup** turned on in **Settings → Eventrise**, a click opens the checkout popup on your page. A checkout link opens the popup while **Auto-link conversion** is on. If you set the link to open in a new window, it skips the popup and opens the page in a new tab. The same works for buttons and links in any other page builder or menu.
+
+= Does this work with other page builders (Beaver Builder, Divi, etc.)? =
 
 Yes. Shortcodes work in any page builder that supports them. Auto-link works everywhere: add a normal link to `checkout.eventrise.com/checkout/{event-slug}` and it'll open in a popup.
+
+= How do I track ticket sales in Google Tag Manager? =
+
+Keep **Send checkout events to Google Tag Manager** turned on in **Settings → Eventrise** (it is on by default). Each completed order adds this to the dataLayer, once per order:
+
+`{ event: "eventrise_purchase", transaction_id: "{order id}", value: 42.5, currency: "USD", event_slug: "{event}" }`
+
+In Tag Manager, make a Custom Event trigger for `eventrise_purchase` and use it for your conversion tags, reading the value and currency from Data Layer Variables. Opening the popup adds `eventrise_checkout_open`. The plugin never loads Tag Manager itself: without it on your site, nothing is sent. Sales in the inline embed are reported the same way.
+
+= Can a button apply a promo code or preselect tickets? =
+
+Yes. On the Get Tickets Button block, open **Checkout presets** in the sidebar and enter a promo code, a ticket ID and a quantity. With the shortcode: `[eventrise_button event="summer-fest" label="Get 4 tickets" promo="GROUP4" ticket="{ticket-id}" quantity="4"]`. Checkout opens with the code applied and the tickets selected, and the buyer still confirms them. On a link you write yourself, add `data-eventrise-checkout="{event}"` and any of `data-eventrise-promo`, `data-eventrise-ticket`, `data-eventrise-quantity` and `data-eventrise-ref`.
+
+= Does a sale count for my ad campaign if the visitor buys on a different page? =
+
+Yes. The plugin remembers a visitor's campaign (UTMs and ad click ids such as gclid / fbclid) for 30 days, so a sale is credited even when they land on one page and buy on another. A later visit from another tagged link replaces it. It is kept only in the visitor's browser. With the WP Consent API, it remembers the campaign only after the visitor allows statistics cookies, and the ad click ids only after they also allow marketing cookies. To turn the memory off, return false from the `eventrise_remember_campaign` filter: a sale on the page the visitor landed on is still credited.
 
 = Can I restyle the plugin with my own CSS? =
 
@@ -178,6 +226,18 @@ No. It always reads the public Eventrise catalog and never sends your API key. I
 4. Popup button opening the checkout.
 
 == Changelog ==
+
+= 1.5.0 =
+* Elementor widgets: with Elementor active, the panel has an Eventrise category with Buy Tickets, Checkout (inline), Events and Events Grid widgets.
+* Links to your event pages on eventrise.com can open the checkout popup, including buttons made in Elementor and other page builders. New installs have it on. On an updated site, turn on **Open event page links in the checkout popup** in **Settings → Eventrise**.
+* Ticket sales go to Google Tag Manager as `eventrise_purchase` (with order ID, total and currency), and opening the popup as `eventrise_checkout_open`. On by default; turn it off in **Settings → Eventrise**. The page also gets `eventrise:checkout-*` events for your own scripts.
+* The Get Tickets button can apply a promo code and preselect a ticket and quantity.
+* The inline embed can apply a promo code and fit its height to the checkout.
+* The plugin remembers a visitor's campaign for 30 days, so a sale is credited even when they land on one page and buy on another.
+* With the WP Consent API, the campaign is remembered only when the visitor allows statistics cookies, and ad click ids are kept and sent only when they allow marketing cookies. The `eventrise_remember_campaign` filter turns the memory off.
+* A link to an eventrise.com page that turns out not to be an event closes the popup and opens as a normal link.
+* The Get Tickets button and the grid cards are real links, so they reach checkout even when scripts are blocked or delayed.
+* The popup fills the screen on phones.
 
 = 1.4.0 =
 * Embedded checkout credits the campaign a visitor arrived with: the page's UTM tags, Eventrise tracking link (`ref`) and ad click ids are passed to checkout, so the order is attributed to the ad, link or email that brought them.
@@ -251,6 +311,9 @@ No. It always reads the public Eventrise catalog and never sends your API key. I
 * WP-CLI: `wp eventrise cache flush`.
 
 == Upgrade Notice ==
+
+= 1.5.0 =
+Elementor widgets, sales tracking in Google Tag Manager, promo codes and ticket presets on buttons, an auto-height inline embed, and an option to open event page links in the checkout popup.
 
 = 1.4.0 =
 Orders placed in embedded checkout are credited to the ad, tracking link or email that brought the visitor. View Event links use the new Eventrise event page address; old links keep working.

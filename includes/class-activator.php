@@ -9,6 +9,7 @@ namespace Eventrise\Plugin;
 
 defined( 'ABSPATH' ) || exit;
 
+use Eventrise\Plugin\Admin\Settings;
 use Eventrise\Plugin\Api\Cache;
 use Eventrise\Plugin\Helpers\Environment;
 
@@ -85,13 +86,10 @@ final class Activator {
 	 * @return void
 	 */
 	private static function seed_site_defaults(): void {
-		$defaults = array(
-			'org_slug'       => '',
-			'default_height' => 900,
-			'auto_link'      => true,
-			'api_key'        => '',
-			'environment'    => Environment::default_environment(),
-		);
+		// A new install opens event page links in the popup. An existing one
+		// keeps its settings untouched: a missing `event_links` reads as off,
+		// so an update never changes where a site's links go.
+		$defaults = Settings::defaults();
 
 		$existing = get_option( 'eventrise_settings' );
 		if ( false === $existing ) {

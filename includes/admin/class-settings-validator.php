@@ -57,6 +57,8 @@ class Settings_Validator {
 			'org_slug'       => Sanitizer::slug( $input['org_slug'] ?? '' ),
 			'default_height' => Sanitizer::height( $input['default_height'] ?? 900, 900 ),
 			'auto_link'      => Sanitizer::bool( $input['auto_link'] ?? false ),
+			'event_links'    => Sanitizer::bool( $input['event_links'] ?? false ),
+			'data_layer'     => Sanitizer::bool( $input['data_layer'] ?? false ),
 			'api_key'        => $resolved_api_key,
 			'environment'    => Sanitizer::enum(
 				$input['environment'] ?? Environment::default_environment(),
@@ -135,6 +137,8 @@ class Settings_Validator {
 				$preserved                   = $current;
 				$preserved['default_height'] = $clean['default_height'];
 				$preserved['auto_link']      = $clean['auto_link'];
+				$preserved['event_links']    = $clean['event_links'];
+				$preserved['data_layer']     = $clean['data_layer'];
 				$preserved['api_key']        = $clean['api_key'];
 				return $preserved;
 			}//end if

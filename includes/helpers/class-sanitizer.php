@@ -213,4 +213,69 @@ final class Sanitizer {
 
 		return $int;
 	}
+
+	/**
+	 * Sanitizes a promo code for the checkout URL.
+	 *
+	 * Plain text, trimmed, at most 100 characters. Checkout checks the code
+	 * itself; this only keeps markup and control characters out of the URL.
+	 *
+	 * @param mixed $value Raw input.
+	 * @return string Sanitized code, or empty string when none.
+	 */
+	public static function promo_code( $value ): string {
+		if ( ! is_scalar( $value ) ) {
+			return '';
+		}
+
+		$value = trim( sanitize_text_field( (string) $value ) );
+
+		if ( function_exists( 'mb_substr' ) ) {
+			return trim( mb_substr( $value, 0, 100 ) );
+		}
+
+		return trim( substr( $value, 0, 100 ) );
+	}
+
+	/**
+	 * Sanitizes a ticket id to preselect in checkout.
+	 *
+	 * Ticket ids are UUIDs; anything else becomes an empty string.
+	 *
+	 * @param mixed $value Raw input.
+	 * @return string Lowercase UUID, or empty string if invalid.
+	 */
+	public static function ticket_id( $value ): string {
+		if ( ! is_scalar( $value ) ) {
+			return '';
+		}
+
+		$value = trim( (string) $value );
+
+		if ( ! preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $value ) ) {
+			return '';
+		}
+
+		return strtolower( $value );
+	}
+
+	/**
+	 * Sanitizes a ticket quantity to preselect in checkout.
+	 *
+	 * @param mixed $value Raw input.
+	 * @return int Quantity in 1..20, or 0 when none was given.
+	 */
+	public static function quantity( $value ): int {
+		if ( ! is_scalar( $value ) ) {
+			return 0;
+		}
+
+		$int = absint( $value );
+
+		if ( 0 === $int ) {
+			return 0;
+		}
+
+		return min( 20, $int );
+	}
 }

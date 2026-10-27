@@ -9,6 +9,7 @@ namespace Eventrise\Plugin\Frontend;
 
 defined( 'ABSPATH' ) || exit;
 
+use Eventrise\Plugin\Admin\Settings;
 use Eventrise\Plugin\Helpers\Environment;
 use Eventrise\Plugin\Rendering\Events\Date_Formatter;
 
@@ -18,11 +19,16 @@ use Eventrise\Plugin\Rendering\Events\Date_Formatter;
  * Owns the lifecycle of the shared modal script/style bundle:
  *   - Registers the bundle early on `wp_enqueue_scripts` (priority 5) so renderers can
  *     enqueue it lazily at the default priority.
- *   - Eagerly enqueues it on every front-end page when the auto-link toggle is on.
+ *   - Eagerly enqueues it on every front-end page when the auto-link or the
+ *     event page links toggle is on.
  *   - Localises a small editor-side global on each block's auto-registered editor handle.
  *
  * The Events block's runtime script (`eventrise-events`) follows the same
  * pattern: registered at priority 5, enqueued on demand by `Events_Renderer`.
+ *
+ * The campaign memory (`eventrise-attribution`) is the one script on every
+ * front-end page, whatever the settings say, unless the site turns it off
+ * with the `eventrise_remember_campaign` filter.
  */
 class Assets {
 
@@ -33,6 +39,7 @@ class Assets {
 		add_action( 'wp_enqueue_scripts', array( $this, 'register_modal_assets' ), 5 );
 		add_action( 'wp_enqueue_scripts', array( $this, 'register_events_assets' ), 5 );
 		add_action( 'wp_enqueue_scripts', array( $this, 'register_embed_assets' ), 5 );
+		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_attribution_capture' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'maybe_enqueue_for_auto_link' ) );
 		add_action( 'enqueue_block_editor_assets', array( $this, 'register_editor_globals' ) );
 	}
@@ -97,8 +104,10 @@ class Assets {
 	 * `src/frontend/embed.js` copies the campaign tags the visitor arrived on the
 	 * page with (`utm_*`, `ref`, ad click ids) onto the inline checkout iframe,
 	 * in the browser, so a cached page never carries one visitor's tags to the
-	 * next. `Iframe_Renderer` enqueues it on the pages that render the embed. It
-	 * needs no config and no translated strings.
+	 * next. It also applies the heights an auto-height embed reports and turns
+	 * an inline order into the same page events as the popup. `Iframe_Renderer`
+	 * enqueues it on the pages that render the embed. Its config
+	 * (`eventriseEmbedConfig`) is a subset of the modal's, with no strings.
 	 *
 	 * @return void
 	 */
@@ -112,6 +121,124 @@ class Assets {
 			$asset['version'],
 			true
 		);
+
+		wp_localize_script( 'eventrise-embed', 'eventriseEmbedConfig', $this->get_embed_config() );
+	}
+
+	/**
+	 * Enqueue the campaign memory on every front-end page.
+	 *
+	 * `src/frontend/capture.js` remembers the campaign tags a visitor arrived
+	 * with (UTMs, `ref`, ad click ids) for 30 days in the visitor's browser, so
+	 * an order placed on another page, or on a later visit, is still credited
+	 * to the campaign. It has to run where visitors land, which is any page,
+	 * not only the ones with an Eventrise block, hence site-wide and on its own:
+	 * a few hundred bytes, deferred, in the footer. It never runs in PHP and
+	 * reads nothing from the request, so a page cache cannot mix visitors up.
+	 *
+	 * Remembering is storage, so with the WP Consent API the script keeps
+	 * nothing until the visitor allows `statistics` (and the ad click ids
+	 * also need `marketing`), asked again in the browser. A site that returns
+	 * false from `eventrise_remember_campaign` never loads it at all.
+	 *
+	 * @return void
+	 */
+	public function enqueue_attribution_capture(): void {
+		if ( ! self::remember_campaign() ) {
+			return;
+		}
+
+		$asset = $this->asset_manifest( 'capture' );
+
+		wp_register_script(
+			'eventrise-attribution',
+			EVENTRISE_PLUGIN_URL . 'build/frontend/capture.js',
+			$asset['dependencies'],
+			$asset['version'],
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
+
+		wp_localize_script(
+			'eventrise-attribution',
+			'eventriseAttributionConfig',
+			array(
+				'consentStatistics' => self::statistics_consent(),
+				'consentAds'        => self::ads_consent(),
+			)
+		);
+
+		wp_enqueue_script( 'eventrise-attribution' );
+	}
+
+	/**
+	 * Build the runtime config object exposed to the inline embed script.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function get_embed_config(): array {
+		$settings = get_option( 'eventrise_settings', array() );
+
+		return array(
+			'checkoutOrigin'    => Environment::checkout_base(),
+			'dataLayerEnabled'  => Settings::data_layer_enabled( $settings ),
+			'consentAds'        => self::ads_consent(),
+			'consentStatistics' => self::statistics_consent(),
+			'rememberCampaign'  => self::remember_campaign(),
+		);
+	}
+
+	/**
+	 * Whether the campaign memory is on for this site.
+	 *
+	 * Filter `eventrise_remember_campaign` (default true) to false and the
+	 * plugin stores no campaign tags in visitors' browsers: `capture.js` is
+	 * not loaded, and the popup and the inline embed read and send no
+	 * remembered tags (and delete any kept earlier). They still copy the
+	 * current page's own tags onto checkout, which stores nothing.
+	 *
+	 * @return bool
+	 */
+	private static function remember_campaign(): bool {
+		return (bool) apply_filters( 'eventrise_remember_campaign', true );
+	}
+
+	/**
+	 * Whether the visitor allows statistics, per the WP Consent API.
+	 *
+	 * Remembering campaign tags needs it. Without that API (no consent plugin)
+	 * the answer is yes. With it, this is the request's own answer, which a
+	 * page cache can freeze; the scripts ask the API's browser-side
+	 * `wp_has_consent()` again, and that answer wins.
+	 *
+	 * @return bool
+	 */
+	private static function statistics_consent(): bool {
+		if ( function_exists( 'wp_has_consent' ) ) {
+			return (bool) wp_has_consent( 'statistics' );
+		}
+
+		return true;
+	}
+
+	/**
+	 * Whether the visitor allows ads tracking, per the WP Consent API.
+	 *
+	 * Without that API (no consent plugin) the answer is yes. With it, this is
+	 * the request's own answer, which a page cache can freeze; the scripts ask
+	 * the API's browser-side `wp_has_consent()` again when checkout loads, and
+	 * that answer wins. Only the ad click ids depend on it.
+	 *
+	 * @return bool
+	 */
+	private static function ads_consent(): bool {
+		if ( function_exists( 'wp_has_consent' ) ) {
+			return (bool) wp_has_consent( 'marketing' );
+		}
+
+		return true;
 	}
 
 	/**
@@ -169,10 +296,17 @@ class Assets {
 		$settings = get_option( 'eventrise_settings', array() );
 
 		return array(
-			'autoLinkEnabled' => ! empty( $settings['auto_link'] ),
-			'defaultHeight'   => isset( $settings['default_height'] ) ? (int) $settings['default_height'] : 900,
-			'checkoutOrigin'  => Environment::checkout_base(),
-			'i18n'            => array(
+			'autoLinkEnabled'   => is_array( $settings ) && ! empty( $settings['auto_link'] ),
+			'eventLinksEnabled' => Settings::event_links_enabled( $settings ),
+			'dataLayerEnabled'  => Settings::data_layer_enabled( $settings ),
+			'consentAds'        => self::ads_consent(),
+			'consentStatistics' => self::statistics_consent(),
+			'rememberCampaign'  => self::remember_campaign(),
+			'defaultHeight'     => is_array( $settings ) && isset( $settings['default_height'] ) ? (int) $settings['default_height'] : 900,
+			'checkoutOrigin'    => Environment::checkout_base(),
+			'webOrigin'         => Environment::web_base(),
+			'apiBase'           => Environment::api_base(),
+			'i18n'              => array(
 				'closeLabel'   => __( 'Close', 'eventrise' ),
 				'loadingLabel' => __( 'Loading checkout…', 'eventrise' ),
 				'fallbackLink' => __( 'Having trouble? Open in a new tab', 'eventrise' ),
@@ -181,16 +315,21 @@ class Assets {
 	}
 
 	/**
-	 * Eagerly enqueue the modal bundle on every front-end page when auto-link is on.
+	 * Eagerly enqueue the modal bundle on every front-end page when auto-link
+	 * or event page links is on.
 	 *
-	 * When auto-link is enabled the modal must be ready to intercept clicks on any
-	 * `<a>` to checkout.eventrise.com — we cannot statically detect those at render
-	 * time, so we accept the cost of loading the bundle site-wide. When disabled,
-	 * renderers (block + shortcode) enqueue it lazily on the pages that need it.
+	 * Either way the modal must be ready to intercept clicks on any `<a>` to
+	 * checkout or to an event page, which a page builder or a menu can put on
+	 * any page; we cannot statically detect those at render time, so we accept
+	 * the cost of loading the bundle site-wide. When both are off, renderers
+	 * (block + shortcode) enqueue it lazily on the pages that need it.
 	 */
 	public function maybe_enqueue_for_auto_link(): void {
 		$settings = get_option( 'eventrise_settings', array() );
-		if ( empty( $settings['auto_link'] ) ) {
+		if ( ! is_array( $settings ) ) {
+			return;
+		}
+		if ( empty( $settings['auto_link'] ) && ! Settings::event_links_enabled( $settings ) ) {
 			return;
 		}
 
