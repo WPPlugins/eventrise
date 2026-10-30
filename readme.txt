@@ -4,7 +4,7 @@ Tags: events, tickets, ticketing, eventrise, embed
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -227,6 +227,9 @@ No. It always reads the public Eventrise catalog and never sends your API key. I
 
 == Changelog ==
 
+= 1.5.1 =
+* Maintenance: updated the build and test tools to versions with current security fixes. The plugin's own code is unchanged.
+
 = 1.5.0 =
 * Elementor widgets: with Elementor active, the panel has an Eventrise category with Buy Tickets, Checkout (inline), Events and Events Grid widgets.
 * Links to your event pages on eventrise.com can open the checkout popup, including buttons made in Elementor and other page builders. New installs have it on. On an updated site, turn on **Open event page links in the checkout popup** in **Settings → Eventrise**.
@@ -311,6 +314,9 @@ No. It always reads the public Eventrise catalog and never sends your API key. I
 * WP-CLI: `wp eventrise cache flush`.
 
 == Upgrade Notice ==
+
+= 1.5.1 =
+Maintenance release with updated build tools. Nothing changes on your site.
 
 = 1.5.0 =
 Elementor widgets, sales tracking in Google Tag Manager, promo codes and ticket presets on buttons, an auto-height inline embed, and an option to open event page links in the checkout popup.
