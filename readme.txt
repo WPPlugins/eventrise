@@ -4,7 +4,7 @@ Tags: events, tickets, ticketing, eventrise, embed
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.2
+Stable tag: 1.5.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -227,6 +227,9 @@ No. It always reads the public Eventrise catalog and never sends your API key. I
 
 == Changelog ==
 
+= 1.5.3 =
+* New banner on the WordPress.org plugin page. The plugin's own code is unchanged.
+
 = 1.5.2 =
 * New banner on the WordPress.org plugin page. The plugin's own code is unchanged.
 
@@ -317,6 +320,9 @@ No. It always reads the public Eventrise catalog and never sends your API key. I
 * WP-CLI: `wp eventrise cache flush`.
 
 == Upgrade Notice ==
+
+= 1.5.3 =
+New plugin page banner. Nothing changes on your site.
 
 = 1.5.2 =
 New plugin page banner. Nothing changes on your site.
