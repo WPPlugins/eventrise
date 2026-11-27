@@ -57,7 +57,7 @@ abstract class Base_Widget extends \Elementor\Widget_Base {
 	 * Never let Elementor's element cache keep a copy of the output.
 	 *
 	 * The events widgets show live event data, and every widget follows the
-	 * plugin's settings (environment, default height). Elementor already treats
+	 * plugin's settings (default height). Elementor already treats
 	 * a widget as dynamic by default; this says so on purpose.
 	 *
 	 * @return bool

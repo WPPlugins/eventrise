@@ -24,11 +24,6 @@ $event_links    = \Eventrise\Plugin\Admin\Settings::event_links_enabled( $settin
 $data_layer     = \Eventrise\Plugin\Admin\Settings::data_layer_enabled( $settings );
 $saved_api_key  = isset( $settings['api_key'] ) ? (string) $settings['api_key'] : '';
 $has_api_key    = '' !== $saved_api_key;
-$environment    = isset( $settings['environment'] ) && in_array(
-	(string) $settings['environment'],
-	\Eventrise\Plugin\Helpers\Environment::allowed(),
-	true
-) ? (string) $settings['environment'] : \Eventrise\Plugin\Helpers\Environment::default_environment();
 ?>
 <div class="wrap">
 	<h1><?php esc_html_e( 'Eventrise', 'eventrise' ); ?></h1>
@@ -60,32 +55,6 @@ $environment    = isset( $settings['environment'] ) && in_array(
 		<?php settings_fields( 'eventrise' ); ?>
 
 		<table class="form-table" role="presentation">
-			<tr>
-				<th scope="row">
-					<label for="eventrise_environment"><?php esc_html_e( 'Environment', 'eventrise' ); ?></label>
-				</th>
-				<td>
-					<select
-						id="eventrise_environment"
-						name="eventrise_settings[environment]"
-					>
-						<option value="<?php echo esc_attr( \Eventrise\Plugin\Helpers\Environment::PRODUCTION ); ?>" <?php selected( $environment, \Eventrise\Plugin\Helpers\Environment::PRODUCTION ); ?>>
-							<?php esc_html_e( 'Production', 'eventrise' ); ?>
-						</option>
-						<option value="<?php echo esc_attr( \Eventrise\Plugin\Helpers\Environment::STAGING ); ?>" <?php selected( $environment, \Eventrise\Plugin\Helpers\Environment::STAGING ); ?>>
-							<?php esc_html_e( 'Staging', 'eventrise' ); ?>
-						</option>
-					</select>
-					<p class="description">
-						<?php
-						esc_html_e(
-							'Production points at api.eventrise.com / checkout.eventrise.com. Staging points at api.dev.eventrise.com / checkout.dev.eventrise.com. Changing this clears the cache and checks your organization slug again.',
-							'eventrise'
-						);
-						?>
-					</p>
-				</td>
-			</tr>
 			<tr>
 				<th scope="row">
 					<label for="eventrise_org_slug"><?php esc_html_e( 'Organization slug or ID', 'eventrise' ); ?></label>
@@ -232,6 +201,17 @@ $environment    = isset( $settings['environment'] ) && in_array(
 							<?php esc_html_e( 'Saved key:', 'eventrise' ); ?>
 							<code><?php echo esc_html( $key_prefix ); ?>&bull;&bull;&bull;&bull;<?php echo esc_html( $key_tail ); ?></code>.
 							<?php esc_html_e( 'Leave blank to keep your current key, or enter a new one to replace it.', 'eventrise' ); ?>
+						</p>
+						<p>
+							<label for="eventrise_remove_api_key">
+								<input
+									type="checkbox"
+									id="eventrise_remove_api_key"
+									name="eventrise_settings[remove_api_key]"
+									value="1"
+								/>
+								<?php esc_html_e( 'Remove the saved key', 'eventrise' ); ?>
+							</label>
 						</p>
 					<?php else : ?>
 						<p class="description"><?php esc_html_e( 'Optional. Starts with er_live_ or er_test_.', 'eventrise' ); ?></p>

@@ -80,7 +80,19 @@ final class Events_Renderer {
 		}
 
 		$settings_slug = isset( $settings['org_slug'] ) ? Sanitizer::slug( $settings['org_slug'] ) : '';
-		$org_slug      = Sanitizer::slug( $args['organization'] );
+		$org_slug      = Sanitizer::organization( $args['organization'] );
+
+		// A typed organization that names nothing must not quietly show the
+		// site's own organization in its place.
+		if ( '' === $org_slug && '' !== $args['organization'] ) {
+			return Admin_Notice::render(
+				sprintf(
+					/* translators: %s: the organization the block was given. */
+					__( '"%s" isn\'t an Eventrise organization. Use the part of your organization link after eventrise.com/.', 'eventrise' ),
+					substr( $args['organization'], 0, 100 )
+				)
+			);
+		}
 
 		if ( '' === $org_slug ) {
 			$org_slug = $settings_slug;

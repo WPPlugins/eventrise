@@ -10,7 +10,6 @@ namespace Eventrise\Plugin\Admin;
 defined( 'ABSPATH' ) || exit;
 
 use Eventrise\Plugin\Api\Cache;
-use Eventrise\Plugin\Helpers\Environment;
 
 /**
  * Wires the Settings API: menu entry, registered option, sections, fields, and
@@ -50,8 +49,34 @@ class Settings {
 			'event_links'    => true,
 			'data_layer'     => true,
 			'api_key'        => '',
-			'environment'    => Environment::default_environment(),
 		);
+	}
+
+	/**
+	 * Remove the retired `environment` setting from the saved settings.
+	 *
+	 * The plugin reads Eventrise production only. A site that was pointed at
+	 * the old Staging option also loses its cached organization, which
+	 * described a staging organization.
+	 *
+	 * @return bool Whether the saved settings changed.
+	 */
+	public static function remove_environment_setting(): bool {
+		$settings = get_option( 'eventrise_settings' );
+
+		if ( ! is_array( $settings ) || ! array_key_exists( 'environment', $settings ) ) {
+			return false;
+		}
+
+		$was_staging = 'staging' === $settings['environment'];
+		unset( $settings['environment'] );
+		update_option( 'eventrise_settings', $settings );
+
+		if ( $was_staging ) {
+			delete_option( 'eventrise_org_cache' );
+		}
+
+		return true;
 	}
 
 	/**
@@ -167,15 +192,6 @@ class Settings {
 			__( 'Advanced', 'eventrise' ),
 			array( $this, 'render_advanced_intro' ),
 			'eventrise'
-		);
-
-		add_settings_field(
-			'eventrise_environment',
-			__( 'Environment', 'eventrise' ),
-			'__return_empty_string',
-			'eventrise',
-			'eventrise_connection',
-			array( 'label_for' => 'eventrise_environment' )
 		);
 
 		add_settings_field(

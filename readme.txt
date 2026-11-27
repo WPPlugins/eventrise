@@ -2,9 +2,9 @@
 Contributors: eventrise
 Tags: events, tickets, ticketing, eventrise, embed
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.4
+Stable tag: 1.5.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -87,15 +87,15 @@ This plugin connects only to Eventrise's own services.
 * `GET /api/v1/organizations/{slug}/featured_events`: your featured events (only for the Events block's featured section). Returns a 404 when your Eventrise landing page is turned off, and the section is left out.
 * `GET /api/v1/events/{id}`: a single event. The editor reads it through the plugin's REST proxy. With **Open event page links in the checkout popup** on, the visitor's browser also asks it whether a clicked eventrise.com link is an event page, sending only the event's address name and no cookies. When the answer is "not found", the popup closes and the link opens as usual.
 
-If you add the optional API key, the Events Grid block, the editor's event picker and the single-event read use your organization's authenticated endpoints instead (`GET /api/v1/organizations/{slug}/events` and `GET /api/v1/organizations/{slug}/events/{id}`), and send the key as a bearer token. The Events block never does.
+If you add the optional API key, the single-event read and the editor's full event list use your organization's authenticated endpoints instead (`GET /api/v1/organizations/{slug}/events` and `GET /api/v1/organizations/{slug}/events/{id}`), and send the key as a bearer token. The Events block, the Events Grid block and the editor's event picker never do.
 
-The host is `https://api.eventrise.com` (Production) or `https://api.dev.eventrise.com` (Staging), set by the **Environment** setting.
+The host is `https://api.eventrise.com`.
 
-**Eventrise Checkout** at `https://checkout.eventrise.com` (Staging: `https://checkout.dev.eventrise.com`): embedded as an iframe to handle ticket purchases. When a visitor arrived on your site from a tagged link, the campaign tags in that address (`utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`, `utm_id`, `ref`, `gclid`, `gbraid`, `wbraid`, `fbclid`, `msclkid`, `ttclid`, `er_mid`) are added to the checkout's address, so Eventrise can tell the organizer which campaign the order came from. Nothing else from the page's address is sent. A promo code, ticket or quantity you set on a button or embed is added to the checkout's address too.
+**Eventrise Checkout** at `https://checkout.eventrise.com`: embedded as an iframe to handle ticket purchases. When a visitor arrived on your site from a tagged link, the campaign tags in that address (`utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`, `utm_id`, `ref`, `gclid`, `gbraid`, `wbraid`, `fbclid`, `msclkid`, `ttclid`, `er_mid`) are added to the checkout's address, so Eventrise can tell the organizer which campaign the order came from. Nothing else from the page's address is sent. A promo code, ticket or quantity you set on a button or embed is added to the checkout's address too.
 
 The campaign tags are kept for 30 days in the visitor's own browser (localStorage, key `eventrise_attribution`), so a visitor who lands on one page and buys on another is still credited to the campaign. They never reach your server and are sent only to Eventrise Checkout, when the visitor opens it. If your site uses the WP Consent API, the plugin keeps the tags only after the visitor allows statistics cookies, and deletes any kept earlier while they have not; when the visitor allows them later, the plugin starts keeping them. The ad click ids (`gclid`, `gbraid`, `wbraid`, `fbclid`, `msclkid`, `ttclid`) also need marketing cookies: without them they are neither kept nor sent, and any kept earlier are deleted. To keep nothing in visitors' browsers at all, add `add_filter( 'eventrise_remember_campaign', '__return_false' );` to your theme or a small plugin. The checkout still receives the tags of the page the visitor opens it on, which needs no storage.
 
-**Eventrise website** at `https://eventrise.com` (Staging: `https://dev.eventrise.com`): where the Events block's "View Event" links go. They open the public event page `https://eventrise.com/{organization}/{event}` in a new tab. Nothing loads from that host until a visitor clicks one of those links.
+**Eventrise website** at `https://eventrise.com`: where the Events block's "View Event" links go. They open the public event page `https://eventrise.com/{organization}/{event}` in a new tab. Nothing loads from that host until a visitor clicks one of those links.
 
 By using this plugin, your visitors will load content from `checkout.eventrise.com` when they reach an embedded checkout. See [Eventrise's Privacy Policy](https://eventrise.com/privacy-policy) and [Terms of Service](https://eventrise.com/terms-and-conditions).
 
@@ -227,6 +227,15 @@ No. It always reads the public Eventrise catalog and never sends your API key. I
 
 == Changelog ==
 
+= 1.5.5 =
+* Change: the plugin reads Eventrise production only. The Environment setting is gone, and updating removes it.
+* Fix: the Events Grid shows only events a visitor can buy, never past events or drafts.
+* Fix: the editor's event picker lists events on sale, soonest first.
+* Fix: the button and embed blocks work with just an event slug.
+* Fix: a pasted organization link works in the Events block; an invalid one shows a notice instead of another organization's events.
+* Fix: a mistyped API key keeps the saved one, and a new checkbox removes a saved key.
+* Fix: event page links for organizations set by ID, and a few smaller link and cache fixes.
+
 = 1.5.4 =
 * Maintenance: updated the build and test tools to versions with current security fixes. The plugin's own code is unchanged.
 
@@ -323,6 +332,9 @@ No. It always reads the public Eventrise catalog and never sends your API key. I
 * WP-CLI: `wp eventrise cache flush`.
 
 == Upgrade Notice ==
+
+= 1.5.5 =
+The plugin now reads Eventrise production only, and the Events Grid shows only events on sale. If you used the Staging setting, check your organization in Settings → Eventrise after updating.
 
 = 1.5.4 =
 Maintenance release with updated build tools. Nothing changes on your site.

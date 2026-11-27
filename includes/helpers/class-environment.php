@@ -1,6 +1,6 @@
 <?php
 /**
- * Environment resolution for the API, checkout and web host trios.
+ * Host resolution for the API, checkout and web origins.
  *
  * @package Eventrise\Plugin\Helpers
  */
@@ -10,13 +10,11 @@ namespace Eventrise\Plugin\Helpers;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Single source of truth for which host trio the plugin talks to.
+ * Single source of truth for the API, checkout and web hosts.
  *
- * Reads `eventrise_settings.environment` and maps it to the API, checkout and
- * web base URLs. Centralizing this here means swapping environments only
- * requires a settings change — and prevents the API base from drifting from the
- * checkout origin (which would silently desync iframe markup from the outbound
- * API call and produce hard-to-trace empty embeds).
+ * The plugin talks to Eventrise production only. Centralizing the three hosts
+ * here keeps the API base from drifting from the checkout origin, which would
+ * silently desync iframe markup from the outbound API call.
  *
  * ## Developer overrides
  *
@@ -42,66 +40,32 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Environment {
 
-	const PRODUCTION = 'production';
-	const STAGING    = 'staging';
-
 	/**
-	 * Allowed values for the `environment` setting.
-	 *
-	 * @return array<int, string>
-	 */
-	public static function allowed(): array {
-		return array( self::PRODUCTION, self::STAGING );
-	}
-
-	/**
-	 * Default environment when the setting is missing or invalid.
-	 */
-	public static function default_environment(): string {
-		return self::PRODUCTION;
-	}
-
-	/**
-	 * Resolve the configured environment, falling back to production.
-	 */
-	public static function current(): string {
-		$settings = get_option( 'eventrise_settings', array() );
-		if ( ! is_array( $settings ) ) {
-			return self::default_environment();
-		}
-
-		$value = isset( $settings['environment'] ) ? (string) $settings['environment'] : '';
-
-		return in_array( $value, self::allowed(), true ) ? $value : self::default_environment();
-	}
-
-	/**
-	 * API base URL for the current environment, without trailing slash.
+	 * API base URL, without trailing slash.
 	 */
 	public static function api_base(): string {
-		return self::api_base_for( self::current() );
+		return self::resolve( 'EVENTRISE_API_BASE_OVERRIDE', EVENTRISE_API_BASE );
 	}
 
 	/**
-	 * Checkout origin for the current environment, without trailing slash.
+	 * Checkout origin, without trailing slash.
 	 */
 	public static function checkout_base(): string {
-		return self::checkout_base_for( self::current() );
+		return self::resolve( 'EVENTRISE_CHECKOUT_BASE_OVERRIDE', EVENTRISE_CHECKOUT_BASE );
 	}
 
 	/**
-	 * Public web origin for the current environment, without trailing slash.
+	 * Public web origin, without trailing slash.
 	 *
-	 * This is the Eventrise web app, on the apex (`https://eventrise.com`,
-	 * Staging `https://dev.eventrise.com`) since it merged with the marketing
-	 * site. It serves event pages at `/{org-slug}/{event-slug}` and
-	 * organization pages at `/{org-slug}` — NOT the checkout origin. The old
-	 * `app.eventrise.com` host and the old `/events/{slug}` and
-	 * `/organizers/{slug}` paths answer with a 301, which is what keeps the
-	 * links of older plugin versions working.
+	 * This is the Eventrise web app on the apex (`https://eventrise.com`). It
+	 * serves event pages at `/{org-slug}/{event-slug}` and organization pages
+	 * at `/{org-slug}` — NOT the checkout origin. The old `app.eventrise.com`
+	 * host and the old `/events/{slug}` and `/organizers/{slug}` paths answer
+	 * with a 301, which is what keeps the links of older plugin versions
+	 * working.
 	 */
 	public static function web_base(): string {
-		return self::web_base_for( self::current() );
+		return self::resolve( 'EVENTRISE_WEB_BASE_OVERRIDE', EVENTRISE_WEB_BASE );
 	}
 
 	/**
@@ -132,63 +96,15 @@ final class Environment {
 	}
 
 	/**
-	 * API base URL for a specific environment, without trailing slash.
+	 * The override when one applies, else the shipped host.
 	 *
-	 * Resolution order: a valid `EVENTRISE_API_BASE_OVERRIDE` (debug builds
-	 * only, see the class docblock) wins; otherwise the staging constant when
-	 * `$environment` is exactly `staging`, and the production constant for
-	 * everything else — an unrecognized string resolves as production, matching
-	 * `current()`'s own fallback.
-	 *
-	 * @param string $environment One of {@see self::allowed()}; anything else is treated as production.
+	 * @param string $constant Override constant name.
+	 * @param string $shipped  Shipped production host.
 	 */
-	public static function api_base_for( string $environment ): string {
-		$override = self::override( 'EVENTRISE_API_BASE_OVERRIDE' );
-		if ( '' !== $override ) {
-			return $override;
-		}
+	private static function resolve( string $constant, string $shipped ): string {
+		$override = self::override( $constant );
 
-		return self::STAGING === $environment
-			? EVENTRISE_API_BASE_STAGING
-			: EVENTRISE_API_BASE;
-	}
-
-	/**
-	 * Checkout origin for a specific environment, without trailing slash.
-	 *
-	 * Same resolution order as {@see self::api_base_for()}, via
-	 * `EVENTRISE_CHECKOUT_BASE_OVERRIDE`.
-	 *
-	 * @param string $environment One of {@see self::allowed()}; anything else is treated as production.
-	 */
-	public static function checkout_base_for( string $environment ): string {
-		$override = self::override( 'EVENTRISE_CHECKOUT_BASE_OVERRIDE' );
-		if ( '' !== $override ) {
-			return $override;
-		}
-
-		return self::STAGING === $environment
-			? EVENTRISE_CHECKOUT_BASE_STAGING
-			: EVENTRISE_CHECKOUT_BASE;
-	}
-
-	/**
-	 * Public web origin for a specific environment, without trailing slash.
-	 *
-	 * Same resolution order as {@see self::api_base_for()}, via
-	 * `EVENTRISE_WEB_BASE_OVERRIDE`.
-	 *
-	 * @param string $environment One of {@see self::allowed()}; anything else is treated as production.
-	 */
-	public static function web_base_for( string $environment ): string {
-		$override = self::override( 'EVENTRISE_WEB_BASE_OVERRIDE' );
-		if ( '' !== $override ) {
-			return $override;
-		}
-
-		return self::STAGING === $environment
-			? EVENTRISE_WEB_BASE_STAGING
-			: EVENTRISE_WEB_BASE;
+		return '' !== $override ? $override : $shipped;
 	}
 
 	/**

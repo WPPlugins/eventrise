@@ -70,6 +70,7 @@ final class Normalizer {
 		$venues   = isset( $raw['venues'] ) && is_array( $raw['venues'] ) ? $raw['venues'] : array();
 
 		$sales_ended = isset( $raw['sales_ended'] ) && true === $raw['sales_ended'];
+		$row_org     = Sanitizer::slug( self::raw_string( $raw, 'organization_slug' ) ?? '' );
 
 		return array(
 			'id'                => self::identifier( $raw, $slug ),
@@ -91,7 +92,7 @@ final class Normalizer {
 			// `is_past` is derived from the loader's "now", not from the row —
 			// it stays false here so the key is always present in the shape.
 			'is_past'           => false,
-			'event_url'         => rtrim( $web_base, '/' ) . self::event_path( $org_slug, $slug ),
+			'event_url'         => rtrim( $web_base, '/' ) . self::event_path( '' !== $row_org ? $row_org : $org_slug, $slug ),
 			'checkout_url'      => rtrim( $checkout_base, '/' ) . '/checkout/' . rawurlencode( $slug ),
 			'buy'               => ! $sales_ended && 'PUBLISHED' === $status,
 			'height'            => $height,
@@ -101,8 +102,9 @@ final class Normalizer {
 	/**
 	 * The public event page's path: `/{org-slug}/{event-slug}`.
 	 *
-	 * The organization setting accepts a UUID as well as a slug (the API takes
-	 * either), but only a slug names the page. Without one the path is the old
+	 * Rows carry their organization's slug (`organization_slug`), which wins:
+	 * the block may name the organization by UUID, which the API takes but no
+	 * page is named by. Without a slug the path is the old
 	 * `/events/{event-slug}`, which the web answers with a 301 to the same page.
 	 *
 	 * @param string $org_slug Organization slug, UUID or empty string.

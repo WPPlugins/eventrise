@@ -11,6 +11,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Eventrise\Plugin\Api\Api_Client;
 use Eventrise\Plugin\Helpers\Sanitizer;
+use Eventrise\Plugin\Rendering\Events\On_Sale;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -85,16 +86,33 @@ class Rest_Events {
 			$args['search'] = sanitize_text_field( (string) $search );
 		}
 
-		$result = $this->api->get_events( $slug, $args );
+		$upcoming = (bool) $request->get_param( 'upcoming' );
+
+		// `upcoming` is the event picker's read: the public catalog (never the
+		// organizer endpoint, which also lists drafts), newest page first so
+		// upcoming events are in it, then only what a visitor can buy,
+		// soonest first.
+		$result = $upcoming
+			? $this->api->get_public_events(
+				$slug,
+				array(
+					'limit'    => 100,
+					'offset'   => 0,
+					'sort_by'  => 'start_date',
+					'sort_dir' => 'desc',
+				)
+			)
+			: $this->api->get_events( $slug, $args );
 
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
 
-		// `Api_Client::get_events()` already unwraps the API envelope and hands
-		// back the inner data array. The projection loop below skips entries
-		// that aren't event objects, so no extra guard is needed here.
-		$events = $result;
+		// Both reads hand back the unwrapped data array. The projection loop
+		// below skips entries that aren't event objects.
+		$events = $upcoming
+			? array_slice( On_Sale::sort_by_start( On_Sale::filter( (array) $result, time() ) ), 0, max( 1, $args['limit'] ) )
+			: $result;
 
 		if ( isset( $args['search'] ) ) {
 			$events = $this->filter_by_search( $events, $args['search'] );

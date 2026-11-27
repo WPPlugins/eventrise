@@ -253,7 +253,7 @@ class Shortcodes {
 
 		return Events_Renderer::render(
 			array(
-				'organization'     => Sanitizer::slug( $atts['organization'] ),
+				'organization'     => trim( (string) $atts['organization'] ),
 				'show_featured'    => $this->bool_att( $atts['show_featured'] ),
 				'show_list'        => $this->bool_att( $atts['show_list'] ),
 				'show_calendar'    => $this->bool_att( $atts['show_calendar'] ),

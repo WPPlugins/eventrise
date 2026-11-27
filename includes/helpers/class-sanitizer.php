@@ -20,6 +20,53 @@ defined( 'ABSPATH' ) || exit;
 final class Sanitizer {
 
 	/**
+	 * An organization slug from a slug or a pasted eventrise.com link.
+	 *
+	 * Accepts `linden-hall-live`, `https://eventrise.com/linden-hall-live`,
+	 * `eventrise.com/linden-hall-live/some-event` and the old
+	 * `app.eventrise.com/organizers/linden-hall-live`. Anything that does not
+	 * reduce to a valid slug returns an empty string.
+	 *
+	 * @param mixed $value Raw input.
+	 * @return string Slug, or '' when the value names no organization.
+	 */
+	public static function organization( $value ): string {
+		if ( ! is_scalar( $value ) ) {
+			return '';
+		}
+
+		$value = strtolower( trim( (string) $value ) );
+
+		if ( false === strpos( $value, '/' ) ) {
+			return self::slug( $value );
+		}
+
+		$value = (string) preg_replace( '~^[a-z][a-z0-9+.-]*://~', '', $value );
+		$value = (string) preg_replace( '~[?#].*$~', '', $value );
+		$parts = array_values(
+			array_filter(
+				explode( '/', $value ),
+				static function ( string $part ): bool {
+					return '' !== $part;
+				}
+			)
+		);
+
+		if ( isset( $parts[0] ) && false !== strpos( $parts[0], '.' ) ) {
+			$host = (string) preg_replace( '~:\d+$~', '', (string) array_shift( $parts ) );
+			if ( ! in_array( $host, array( 'eventrise.com', 'www.eventrise.com', 'app.eventrise.com' ), true ) ) {
+				return '';
+			}
+		}
+
+		if ( isset( $parts[0] ) && 'organizers' === $parts[0] ) {
+			array_shift( $parts );
+		}
+
+		return isset( $parts[0] ) ? self::slug( $parts[0] ) : '';
+	}
+
+	/**
 	 * Sanitizes a slug-like value.
 	 *
 	 * Returns a lowercase string containing only `a-z`, `0-9`, and `-`, capped

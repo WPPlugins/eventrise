@@ -11,7 +11,6 @@ defined( 'ABSPATH' ) || exit;
 
 use Eventrise\Plugin\Api\Api_Client;
 use Eventrise\Plugin\Api\Cache;
-use Eventrise\Plugin\Helpers\Environment;
 use Eventrise\Plugin\Helpers\Sanitizer;
 use WP_Error;
 
@@ -43,14 +42,28 @@ class Settings_Validator {
 		$submitted_api_key = isset( $input['api_key'] ) ? (string) $input['api_key'] : '';
 		$existing_api_key  = isset( $current['api_key'] ) ? (string) $current['api_key'] : '';
 
-		// Preserve the existing API key when the field is submitted empty AND a
-		// key already exists. This supports the masked-preview UX in the view:
-		// the input is rendered with an empty value when a key is saved, so an
-		// empty submission means "keep existing" rather than "clear".
-		if ( '' === $submitted_api_key && '' !== $existing_api_key ) {
+		$remove_api_key = Sanitizer::bool( $input['remove_api_key'] ?? false );
+
+		// An empty field means "keep the saved key": the view renders the input
+		// empty when a key is saved. A key that fails the format check is
+		// refused and the saved one stays, so a typo never disconnects a site.
+		if ( $remove_api_key ) {
+			$resolved_api_key = '';
+		} elseif ( '' === trim( $submitted_api_key ) ) {
 			$resolved_api_key = $existing_api_key;
 		} else {
 			$resolved_api_key = Sanitizer::api_key( $submitted_api_key );
+
+			if ( '' === $resolved_api_key ) {
+				$resolved_api_key = $existing_api_key;
+				add_settings_error(
+					'eventrise_settings',
+					'api_key_invalid',
+					'' !== $existing_api_key
+						? __( 'That API key isn\'t valid, so we kept your saved key. Keys start with er_live_ or er_test_.', 'eventrise' )
+						: __( 'That API key isn\'t valid. Keys start with er_live_ or er_test_.', 'eventrise' )
+				);
+			}
 		}
 
 		$clean = array(
@@ -60,25 +73,7 @@ class Settings_Validator {
 			'event_links'    => Sanitizer::bool( $input['event_links'] ?? false ),
 			'data_layer'     => Sanitizer::bool( $input['data_layer'] ?? false ),
 			'api_key'        => $resolved_api_key,
-			'environment'    => Sanitizer::enum(
-				$input['environment'] ?? Environment::default_environment(),
-				Environment::allowed(),
-				Environment::default_environment()
-			),
 		);
-
-		$previous_environment = isset( $current['environment'] ) && is_string( $current['environment'] )
-			? $current['environment']
-			: Environment::default_environment();
-		$environment_changed  = $clean['environment'] !== $previous_environment;
-
-		// Switching environments invalidates every cached payload — staging and
-		// production are different hosts, different orgs, different events. Flush
-		// before any subsequent get_org call so re-validation hits the new host.
-		if ( $environment_changed ) {
-			Cache::flush_all();
-			delete_option( 'eventrise_org_cache' );
-		}
 
 		$previous_slug = isset( $current['org_slug'] ) ? (string) $current['org_slug'] : '';
 		$slug_changed  = $clean['org_slug'] !== $previous_slug;
@@ -92,15 +87,9 @@ class Settings_Validator {
 			return $clean;
 		}
 
-		// Re-validate against the upstream API when either the slug or the
-		// environment changed — switching environments invalidates the
-		// previously-known org payload (it lived on a different host).
-		if ( $slug_changed || $environment_changed ) {
-			// The option hasn't been persisted yet; pin the client to the
-			// SUBMITTED environment so the validation request actually hits
-			// the host the user just chose, not the host that's still
-			// stored in `eventrise_settings`.
-			$client = new Api_Client( $clean['environment'] );
+		// Re-validate against the upstream API when the slug changed.
+		if ( $slug_changed ) {
+			$client = new Api_Client();
 			$result = $client->get_org( $clean['org_slug'] );
 
 			if ( is_wp_error( $result ) ) {

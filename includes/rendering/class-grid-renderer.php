@@ -11,6 +11,8 @@ use Eventrise\Plugin\Api\Api_Client;
 use Eventrise\Plugin\Helpers\Admin_Notice;
 use Eventrise\Plugin\Helpers\Environment;
 use Eventrise\Plugin\Helpers\Sanitizer;
+use Eventrise\Plugin\Rendering\Events\Date_Formatter;
+use Eventrise\Plugin\Rendering\Events\On_Sale;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,8 +23,18 @@ defined( 'ABSPATH' ) || exit;
  * popup, and without the script the link still reaches checkout. The card
  * holds only text and an image, never a second link or a button, so the
  * markup stays valid.
+ *
+ * Only events a visitor can buy are shown: the public catalog lists every
+ * published event, past ones included, so the grid reads a full page and
+ * drops past, closed, cancelled and sales-ended rows before it applies the
+ * limit and the order.
  */
 final class Grid_Renderer {
+
+	/**
+	 * Rows read from the public catalog in one call (the API's ceiling).
+	 */
+	const FETCH_LIMIT = 100;
 
 	/**
 	 * Build the events grid markup.
@@ -45,7 +57,7 @@ final class Grid_Renderer {
 
 		$limit      = Sanitizer::positive_int( isset( $args['limit'] ) ? $args['limit'] : 6, 50, 6 );
 		$columns    = Sanitizer::positive_int( isset( $args['columns'] ) ? $args['columns'] : 3, 4, 3 );
-		$sort_by    = Sanitizer::enum( isset( $args['sort_by'] ) ? $args['sort_by'] : 'start_at', array( 'start_at', 'created_at' ), 'start_at' );
+		$sort_by    = Sanitizer::enum( isset( $args['sort_by'] ) ? $args['sort_by'] : 'start_at', array( 'start_at', 'created_at', 'name' ), 'start_at' );
 		$sort_dir   = Sanitizer::enum( isset( $args['sort_dir'] ) ? $args['sort_dir'] : 'asc', array( 'asc', 'desc' ), 'asc' );
 		$card_style = Sanitizer::enum( isset( $args['card_style'] ) ? $args['card_style'] : 'compact', array( 'compact', 'detailed' ), 'compact' );
 
@@ -64,22 +76,25 @@ final class Grid_Renderer {
 		/**
 		 * Filter the query arguments sent to the events list endpoint.
 		 *
+		 * The grid reads one full page and picks the events to show itself,
+		 * so `limit` here is the page size, not the number of cards.
+		 *
 		 * @param array $query Query parameters: limit, offset, sort_by, sort_dir.
 		 * @param array $args  Original block/shortcode arguments.
 		 */
 		$query = apply_filters(
 			'eventrise_grid_query_args',
 			array(
-				'limit'    => $limit,
+				'limit'    => self::FETCH_LIMIT,
 				'offset'   => 0,
-				'sort_by'  => $sort_by,
-				'sort_dir' => $sort_dir,
+				'sort_by'  => 'created_at' === $sort_by ? 'created_at' : 'start_date',
+				'sort_dir' => 'desc',
 			),
 			$args
 		);
 
 		$client = new Api_Client();
-		$result = $client->get_events( $org_slug, $query );
+		$result = $client->get_public_events( $org_slug, (array) $query );
 
 		if ( is_wp_error( $result ) ) {
 			return Admin_Notice::render(
@@ -91,7 +106,7 @@ final class Grid_Renderer {
 			);
 		}
 
-		$events = (array) $result;
+		$events = self::select( (array) $result, time(), $sort_by, $sort_dir, $limit );
 
 		if ( empty( $events ) ) {
 			return '<p class="eventrise-grid__empty">' . esc_html__( 'No upcoming events.', 'eventrise' ) . '</p>';
@@ -111,9 +126,6 @@ final class Grid_Renderer {
 		<div class="<?php echo esc_attr( $grid_class ); ?>">
 			<?php foreach ( $events as $event ) : ?>
 				<?php
-				if ( ! is_array( $event ) ) {
-					continue;
-				}
 				$event_slug = isset( $event['slug'] ) ? Sanitizer::slug( $event['slug'] ) : '';
 				if ( '' === $event_slug ) {
 					continue;
@@ -123,6 +135,7 @@ final class Grid_Renderer {
 				$start_date        = isset( $event['start_date'] ) ? (string) $event['start_date'] : '';
 				$short_description = isset( $event['short_description'] ) ? (string) $event['short_description'] : '';
 				$start_timestamp   = '' !== $start_date ? strtotime( $start_date . ' UTC' ) : false;
+				$event_timezone    = Date_Formatter::timezone( isset( $event['timezone'] ) && is_string( $event['timezone'] ) ? $event['timezone'] : null );
 				$card_aria_label   = sprintf(
 					/* translators: %s: event name */
 					__( 'Get tickets for %s', 'eventrise' ),
@@ -144,7 +157,7 @@ final class Grid_Renderer {
 								<?php
 								echo esc_html(
 									'' !== $date_format
-										? (string) wp_date( $date_format, $start_timestamp )
+										? (string) wp_date( $date_format, $start_timestamp, $event_timezone )
 										: $start_date
 								);
 								?>
@@ -162,5 +175,38 @@ final class Grid_Renderer {
 		</div>
 		<?php
 		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Pick the events a visitor can buy, in the requested order, up to the limit.
+	 *
+	 * @param array  $rows     Raw rows from the public catalog.
+	 * @param int    $now      Unix timestamp treated as "now".
+	 * @param string $sort_by  `start_at`, `created_at` (catalog order) or `name`.
+	 * @param string $sort_dir `asc` or `desc`.
+	 * @param int    $limit    Maximum number of events.
+	 * @return list<array>
+	 */
+	public static function select( array $rows, int $now, string $sort_by, string $sort_dir, int $limit ): array {
+		$events = On_Sale::filter( $rows, $now );
+
+		if ( 'created_at' === $sort_by ) {
+			// The catalog already returned these newest first.
+			if ( 'asc' === $sort_dir ) {
+				$events = array_reverse( $events );
+			}
+		} elseif ( 'name' === $sort_by ) {
+			$direction = 'desc' === $sort_dir ? -1 : 1;
+			usort(
+				$events,
+				static function ( array $left, array $right ) use ( $direction ): int {
+					return $direction * strnatcasecmp( (string) ( $left['name'] ?? '' ), (string) ( $right['name'] ?? '' ) );
+				}
+			);
+		} else {
+			$events = On_Sale::sort_by_start( $events, $sort_dir );
+		}
+
+		return array_slice( $events, 0, max( 1, $limit ) );
 	}
 }

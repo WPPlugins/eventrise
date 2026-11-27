@@ -36,7 +36,7 @@ class Render_Events {
 		unset( $content, $block );
 
 		$args = array(
-			'organization'     => Sanitizer::slug( $attributes['organization'] ?? '' ),
+			'organization'     => is_scalar( $attributes['organization'] ?? '' ) ? trim( (string) ( $attributes['organization'] ?? '' ) ) : '',
 			'show_featured'    => Sanitizer::bool( $attributes['showFeatured'] ?? true ),
 			'show_list'        => Sanitizer::bool( $attributes['showList'] ?? true ),
 			'show_calendar'    => Sanitizer::bool( $attributes['showCalendar'] ?? true ),

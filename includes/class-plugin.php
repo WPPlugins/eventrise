@@ -83,12 +83,7 @@ final class Plugin {
 			return;
 		}
 
-		// Backfill missing `environment` setting on installs that predate it.
-		$settings = get_option( 'eventrise_settings' );
-		if ( is_array( $settings ) && ! array_key_exists( 'environment', $settings ) ) {
-			$settings['environment'] = \Eventrise\Plugin\Helpers\Environment::default_environment();
-			update_option( 'eventrise_settings', $settings );
-		}
+		\Eventrise\Plugin\Admin\Settings::remove_environment_setting();
 
 		\Eventrise\Plugin\Api\Cache::flush_all();
 		update_option( 'eventrise_db_version', EVENTRISE_VERSION );

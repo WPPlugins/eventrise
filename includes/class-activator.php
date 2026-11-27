@@ -11,7 +11,6 @@ defined( 'ABSPATH' ) || exit;
 
 use Eventrise\Plugin\Admin\Settings;
 use Eventrise\Plugin\Api\Cache;
-use Eventrise\Plugin\Helpers\Environment;
 
 /**
  * Runs once on plugin activation. Sets default options.
@@ -94,12 +93,8 @@ final class Activator {
 		$existing = get_option( 'eventrise_settings' );
 		if ( false === $existing ) {
 			add_option( 'eventrise_settings', $defaults );
-		} elseif ( is_array( $existing ) && ! array_key_exists( 'environment', $existing ) ) {
-			// Pre-existing installs predate the `environment` setting; backfill
-			// it to the production default so older installs keep their current
-			// upstream host without a forced re-save.
-			$existing['environment'] = Environment::default_environment();
-			update_option( 'eventrise_settings', $existing );
+		} else {
+			Settings::remove_environment_setting();
 		}
 
 		// Cache transients written by older plugin versions stored the API

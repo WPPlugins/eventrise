@@ -57,50 +57,12 @@ class Api_Client {
 	const NOT_FOUND_SENTINEL = '__404__';
 
 	/**
-	 * Environment override used in place of `Environment::current()` when set.
-	 *
-	 * Lets callers like `Settings_Validator::sanitize()` resolve URLs against
-	 * the *incoming* environment value before the option has been written —
-	 * without this, validation calls would race the option update and hit the
-	 * previous host. A null override means "follow the option store".
-	 *
-	 * @var string|null
-	 */
-	private $environment_override;
-
-	/**
-	 * Construct a client, optionally pinned to a specific environment.
-	 *
-	 * @param string|null $environment_override Optional environment to pin this
-	 *                                           client to (one of
-	 *                                           {@see Environment::allowed()}).
-	 *                                           Null reads the current setting.
-	 */
-	public function __construct( ?string $environment_override = null ) {
-		if ( null !== $environment_override
-			&& in_array( $environment_override, Environment::allowed(), true )
-		) {
-			$this->environment_override = $environment_override;
-		}
-	}
-
-	/**
-	 * Resolve the environment this client is pinned to.
-	 */
-	private function environment(): string {
-		return null !== $this->environment_override
-			? $this->environment_override
-			: Environment::current();
-	}
-
-	/**
-	 * Resolve the API base URL for the pinned environment.
+	 * Resolve the API base URL.
 	 */
 	private function api_base(): string {
 		// Resolved through Environment so the WP_DEBUG-only
-		// EVENTRISE_API_BASE_OVERRIDE constant applies to every outbound call,
-		// including the settings validator's pinned-environment client.
-		return Environment::api_base_for( $this->environment() );
+		// EVENTRISE_API_BASE_OVERRIDE constant applies to every outbound call.
+		return Environment::api_base();
 	}
 
 	/**
@@ -414,7 +376,9 @@ class Api_Client {
 		}
 
 		if ( 404 === $status ) {
-			Cache::set( $cache_key, self::NOT_FOUND_SENTINEL, self::TTL_NEGATIVE, $slug );
+			// Not indexed: a 404 lives for a minute, and indexing it would leave
+			// a permanent option row for every slug typed into an editor field.
+			Cache::set( $cache_key, self::NOT_FOUND_SENTINEL, self::TTL_NEGATIVE );
 
 			return $this->log_error(
 				new WP_Error(
@@ -572,17 +536,14 @@ class Api_Client {
 	 * Build the cache-scope tuple appended to every cache key.
 	 *
 	 * Auth mode determines which payload variant the API returns (public vs.
-	 * authenticated owner reads), and environment determines which host we
-	 * read from at all — the two MUST be part of the cache key, otherwise a
-	 * payload fetched in one combination would be served back under another
-	 * (e.g. staging events leaking into a production page).
+	 * authenticated owner reads), so it MUST be part of the cache key, or a
+	 * payload fetched one way would be served back under the other.
 	 *
-	 * @return array{auth:string, env:string}
+	 * @return array{auth:string}
 	 */
 	private function cache_scope(): array {
 		return array(
 			'auth' => $this->has_valid_api_key() ? 'authed' : 'public',
-			'env'  => $this->environment(),
 		);
 	}
 
@@ -592,15 +553,13 @@ class Api_Client {
 	 * Pinning `auth` to `public` (rather than deriving it from the configured
 	 * key) keeps a single cache slot for these endpoints: the payload does not
 	 * change when a key is added or removed, because the request never carries
-	 * one. Environment still participates so staging and production can't
-	 * collide.
+	 * one.
 	 *
-	 * @return array{auth:string, env:string}
+	 * @return array{auth:string}
 	 */
 	private function public_cache_scope(): array {
 		return array(
 			'auth' => 'public',
-			'env'  => $this->environment(),
 		);
 	}
 
